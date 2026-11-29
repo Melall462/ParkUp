@@ -45,3 +45,82 @@ body {
 .leaflet-container {
   font: inherit;
 }
+
+/* ---- Google-Maps-style map chrome ---- */
+.gm-map.leaflet-container {
+  background: #f5f3f0;
+  font-family: Roboto, Arial, var(--font-geist-sans), sans-serif;
+}
+
+/* Price bubble with a little pointer, like Google's place/price markers. */
+.gm-price {
+  position: relative;
+  display: inline-block;
+  width: max-content;
+  transform: translate(-50%, calc(-100% - 7px));
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 9999px;
+  background: #fff;
+  color: #202124;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgba(60, 64, 67, 0.35), 0 1px 2px rgba(60, 64, 67, 0.2);
+  transition: transform 120ms ease, background 120ms ease;
+}
+.gm-price::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 2px 2px 2px rgba(60, 64, 67, 0.15);
+}
+.gm-price:hover {
+  transform: translate(-50%, calc(-100% - 7px)) scale(1.08);
+}
+.gm-price-active {
+  background: #1a73e8;
+  color: #fff;
+}
+
+.gm-pin {
+  width: max-content;
+  transform: translate(-50%, -100%);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+/* Zoom buttons: white squares with soft shadow, bottom right. */
+.gm-map .leaflet-control-zoom {
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  margin: 0 12px 24px 0;
+}
+.gm-map .leaflet-control-zoom a {
+  width: 40px;
+  height: 40px;
+  line-height: 38px;
+  font-size: 22px;
+  font-weight: 400;
+  color: #666;
+  background: #fff;
+  border: none;
+}
+.gm-map .leaflet-control-zoom a:first-child {
+  border-bottom: 1px solid #e6e6e6;
+}
+.gm-map .leaflet-control-zoom a:hover {
+  color: #333;
+  background: #f8f8f8;
+}
+.gm-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+  color: #5f6368;
+}
