@@ -25,7 +25,7 @@ export function Logo({ size = 32 }: { size?: number }) {
   return (
     <span className="flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="text-xl font-bold tracking-tight text-slate-900">
+      <span className="hidden text-xl font-bold tracking-tight text-slate-900 sm:inline">
         Park<span className="text-brand">Up</span>
       </span>
     </span>

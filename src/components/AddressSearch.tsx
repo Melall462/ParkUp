@@ -12,12 +12,15 @@ export function AddressSearch({
   defaultValue = "",
   name,
   buttonLabel = "Search",
+  bare = false,
 }: {
   onPick: (hit: GeoHit) => void;
   placeholder?: string;
   defaultValue?: string;
   name?: string;
   buttonLabel?: string;
+  /** Borderless input with no button, for use inside a larger search bar. */
+  bare?: boolean;
 }) {
   const [q, setQ] = useState(defaultValue);
   const [hits, setHits] = useState<GeoHit[]>([]);
@@ -121,7 +124,7 @@ export function AddressSearch({
       <div className="flex gap-2">
         <div className="relative flex-1">
           <input
-            className="input pr-8"
+            className={bare ? "w-full bg-transparent pr-6 text-sm text-slate-900 outline-none placeholder:text-slate-400" : "input pr-8"}
             name={name}
             value={q}
             placeholder={placeholder}
@@ -140,19 +143,21 @@ export function AddressSearch({
             onKeyDown={onKeyDown}
           />
           {busy && (
-            <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-slate-300 border-t-brand" aria-hidden />
+            <span className={`absolute ${bare ? "right-0" : "right-3"} top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-slate-300 border-t-brand`} aria-hidden />
           )}
         </div>
-        <button type="button" className="btn-secondary shrink-0" onClick={submit} disabled={busy && !hits.length}>
-          {buttonLabel}
-        </button>
+        {!bare && (
+          <button type="button" className="btn-secondary shrink-0" onClick={submit} disabled={busy && !hits.length}>
+            {buttonLabel}
+          </button>
+        )}
       </div>
       {open && msg && !hits.length && <p className="mt-1 text-xs text-slate-500">{msg}</p>}
       {showList && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-[1100] mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-lg"
+          className={`absolute z-[1100] max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white py-1 text-sm shadow-xl ${bare ? "-left-4 mt-4 w-[min(28rem,calc(100vw-2rem))]" : "mt-1 w-full"}`}
         >
           {hits.map((h, i) => (
             <li key={`${h.lat},${h.lng},${h.label}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}>

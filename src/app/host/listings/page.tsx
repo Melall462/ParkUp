@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { money, photoUrl } from "@/lib/format";
+import { money } from "@/lib/format";
+import { ListingImage } from "@/components/DrivewayArt";
 import type { Listing } from "@/lib/types";
 
 export default async function HostListingsPage() {
@@ -32,10 +33,7 @@ export default async function HostListingsPage() {
             return (
               <li key={l.id} className="card overflow-hidden">
                 <div className="aspect-[16/9] bg-slate-100">
-                  {cover && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photoUrl(cover.storage_path)!} alt="" className="h-full w-full object-cover" />
-                  )}
+                  <ListingImage path={cover?.storage_path} seed={l.id} />
                 </div>
                 <div className="flex items-start justify-between gap-2 p-4">
                   <div>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
 import { EVENT_SELECT } from "@/components/EventCard";
-import { eventDate, eventTime } from "@/lib/format";
+import { eventBadge, eventDate, eventTime } from "@/lib/format";
 import type { EventSearchResult, EventWithVenue, TrustScore, VehicleSize } from "@/lib/types";
 import { EventView } from "./EventView";
 
@@ -31,18 +31,27 @@ export default async function EventPage({
   const results = (data ?? []) as EventSearchResult[];
   const trust = await getTrustScores(supabase, results.map((r) => r.host_id));
   const over = new Date(event.starts_at) <= new Date();
+  const badge = eventBadge(event.starts_at);
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col">
-      <div className="border-b border-slate-200 bg-white px-4 py-4">
-        <div className="mx-auto max-w-7xl">
-          <Link href="/events" className="text-sm text-slate-500 hover:underline">← All events</Link>
-          <h1 className="text-2xl font-bold">{event.name}</h1>
-          <p className="text-slate-600">
-            {event.venue.name}, {event.venue.suburb} · {eventDate(event.starts_at)} · {eventTime(event.starts_at)}
-          </p>
-          {over && <p className="mt-1 text-sm font-medium text-amber-700">This event has started, so bookings are closed.</p>}
+    <div className="flex h-[calc(100dvh-4rem)] flex-col">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-900 px-4 py-5 text-white sm:px-6 lg:px-8">
+        <Link href="/events" className="text-sm text-slate-300 hover:text-white">← All events</Link>
+        <div className="mt-2 flex items-center gap-4">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white/10 text-center leading-none ring-1 ring-white/15">
+            <div>
+              <p className="text-[11px] font-semibold text-teal-200">{badge.month}</p>
+              <p className="text-xl font-extrabold">{badge.day}</p>
+            </div>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{event.name}</h1>
+            <p className="text-slate-300">
+              {event.venue.name}, {event.venue.suburb} · {eventDate(event.starts_at)} · {eventTime(event.starts_at)}
+            </p>
+          </div>
         </div>
+        {over && <p className="mt-2 text-sm font-medium text-amber-300">This event has started, so bookings are closed.</p>}
       </div>
       <EventView
         eventId={event.id}

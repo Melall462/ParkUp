@@ -10,7 +10,7 @@ export function TrustBadge({ trust, compact = false }: { trust: TrustScore | und
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tier.className}`}
       title={`Trust score ${trust.score}/100`}
     >
-      <span aria-hidden>🛡</span>
+      <ShieldIcon />
       {trust.score}
       {!compact && <span className="font-medium">· {tier.label}</span>}
     </span>
@@ -67,5 +67,13 @@ export function Avatar({ name, url, size = 40 }: { name: string; url: string | n
     >
       {name.slice(0, 1).toUpperCase()}
     </span>
+  );
+}
+
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+      <path d="M8 1.2 2.5 3.3v4.1c0 3.4 2.3 6.2 5.5 7.4 3.2-1.2 5.5-4 5.5-7.4V3.3L8 1.2Zm2.9 5.1-3.4 3.6a.7.7 0 0 1-1 0L4.9 8.3a.7.7 0 1 1 1-1l1.1 1.1 2.9-3a.7.7 0 1 1 1 .9Z" />
+    </svg>
   );
 }

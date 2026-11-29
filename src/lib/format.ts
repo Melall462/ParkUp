@@ -1,10 +1,13 @@
 // Prices are in New Zealand dollars. The local locale shows them as "$18.00" rather than "NZ$18.00".
 const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || "NZD";
 const LOCALE: Record<string, string> = { NZD: "en-NZ", AUD: "en-AU", USD: "en-US" };
-const moneyFormat = new Intl.NumberFormat(LOCALE[CURRENCY] ?? "en", { style: "currency", currency: CURRENCY, maximumFractionDigits: 2 });
+const moneyWhole = new Intl.NumberFormat(LOCALE[CURRENCY] ?? "en", { style: "currency", currency: CURRENCY, maximumFractionDigits: 0 });
+const moneyCents = new Intl.NumberFormat(LOCALE[CURRENCY] ?? "en", { style: "currency", currency: CURRENCY, minimumFractionDigits: 2 });
 
+/** "$18" for whole dollars, "$18.50" otherwise. */
 export function money(n: number) {
-  return moneyFormat.format(n);
+  const v = Number(n);
+  return Number.isInteger(v) ? moneyWhole.format(v) : moneyCents.format(v);
 }
 
 export function nights(start: string, end: string) {

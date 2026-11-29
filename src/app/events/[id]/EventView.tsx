@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { MapView } from "@/components/map/Map";
-import { TrustBadge } from "@/components/TrustBadge";
-import { distance, money, photoUrl, walkMinutes } from "@/lib/format";
+import { ListingCard } from "@/components/ListingCard";
+import { distance, money, walkMinutes } from "@/lib/format";
 import { VEHICLE_SIZES, type EventSearchResult, type TrustScore } from "@/lib/types";
 
 const RADII = [1000, 2000, 3000, 5000];
@@ -46,15 +46,15 @@ export function EventView({
   const href = (id: string) => `/listings/${id}?event=${eventId}`;
 
   return (
-    <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(340px,440px)_1fr]">
-      <div className="order-2 overflow-y-auto p-4 md:order-1">
-        <div className="mb-4 flex flex-wrap items-end gap-3">
+    <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+        <div className="mb-6 flex flex-wrap items-end gap-4">
           <div>
             <span className="label">Distance from venue</span>
-            <div className="flex overflow-hidden rounded-lg border border-slate-300 text-sm">
+            <div className="flex rounded-full bg-slate-100 p-1 text-sm">
               {RADII.map((r) => (
                 <button key={r} type="button" onClick={() => update({ r })}
-                  className={`px-3 py-1.5 ${r === radius ? "bg-brand font-semibold text-white" : "bg-white hover:bg-slate-50"}`}>
+                  className={`rounded-full px-3.5 py-1.5 font-semibold transition ${r === radius ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
                   {r / 1000} km
                 </button>
               ))}
@@ -62,38 +62,31 @@ export function EventView({
           </div>
           <div>
             <label className="label" htmlFor="size">Vehicle</label>
-            <select id="size" className="input py-1.5" value={size} onChange={(e) => update({ size: e.target.value })}>
+            <select id="size" className="input rounded-full py-2" value={size} onChange={(e) => update({ size: e.target.value })}>
               <option value="">Any size</option>
               {VEHICLE_SIZES.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
             </select>
           </div>
         </div>
 
-        <p className="mb-3 text-sm text-slate-600">
+        <h2 className="mb-5 text-lg font-bold text-slate-900">
           {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} free within ${radius / 1000} km`}
-        </p>
-        <ul className="space-y-3">
+        </h2>
+        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           {results.map((r) => (
-            <li key={r.id} onMouseEnter={() => setActive(r.id)} onMouseLeave={() => setActive(null)}>
-              <Link href={href(r.id)}
-                className={`card flex gap-3 overflow-hidden p-2 transition hover:border-brand ${active === r.id ? "border-brand" : ""}`}>
-                <div className="h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                  {r.photo_path && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photoUrl(r.photo_path)!} alt="" className="h-full w-full object-cover" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1 py-1">
-                  <p className="truncate font-semibold">{r.title}</p>
-                  <p className="text-xs text-slate-500">
-                    {r.suburb} · {distance(r.distance_m)} · about {walkMinutes(r.distance_m)} min walk
-                  </p>
-                  <div className="mt-2 flex items-center justify-between">
-                    <TrustBadge trust={trust[r.host_id]} compact />
-                    <span className="font-bold">{money(r.event_price)}<span className="text-xs font-normal text-slate-500"> event</span></span>
-                  </div>
-                </div>
-              </Link>
+            <li key={r.id}>
+              <ListingCard
+                id={r.id}
+                href={href(r.id)}
+                title={r.title}
+                photo={r.photo_path}
+                lines={[`${r.suburb} · ${distance(r.distance_m)} from the venue`, `About ${walkMinutes(r.distance_m)} min walk`]}
+                price={money(r.event_price)}
+                priceUnit="for the event"
+                trust={trust[r.host_id]}
+                active={active === r.id}
+                onHover={setActive}
+              />
             </li>
           ))}
         </ul>

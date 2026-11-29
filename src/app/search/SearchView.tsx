@@ -5,9 +5,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AddressSearch } from "@/components/AddressSearch";
 import { MapView } from "@/components/map/Map";
-import { TrustBadge } from "@/components/TrustBadge";
-import { distance, money, photoUrl, todayISO } from "@/lib/format";
+import { ListingCard } from "@/components/ListingCard";
+import { distance, money, todayISO } from "@/lib/format";
 import { VEHICLE_SIZES, type SearchResult, type TrustScore } from "@/lib/types";
+
+const BARE = "w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400";
+
+function sizeLabel(v: string) {
+  const hint = VEHICLE_SIZES.find((s) => s.value === v)?.hint ?? v;
+  return hint.charAt(0).toLowerCase() + hint.slice(1);
+}
+
+function Segment({ label, htmlFor, className = "", children }: { label: string; htmlFor?: string; className?: string; children: React.ReactNode }) {
+  const Tag = htmlFor ? "label" : "div";
+  return (
+    <Tag htmlFor={htmlFor} className={`block px-4 py-2.5 transition hover:bg-slate-50 lg:first:rounded-l-2xl ${className}`}>
+      <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</span>
+      {children}
+    </Tag>
+  );
+}
 
 type Filters = { q: string; start: string; end: string; max: string; size: string };
 
@@ -41,74 +58,70 @@ export function SearchView({
   const dateQuery = filters.start && filters.end ? `?start=${filters.start}&end=${filters.end}` : "";
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col">
-      <div className="border-b border-slate-200 bg-white px-4 py-3">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-end gap-3">
-          <div className="min-w-64 flex-1">
-            <label className="label">Where</label>
+    <div className="flex h-[calc(100dvh-4rem)] flex-col">
+      <div className="border-b border-slate-200/80 bg-white px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex flex-col divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-[0_6px_20px_-10px_rgba(15,23,42,0.25)] lg:flex-row lg:items-stretch lg:divide-x lg:divide-y-0">
+          <Segment label="Where" className="lg:min-w-0 lg:flex-1">
             <AddressSearch
+              bare
               defaultValue={filters.q}
+              placeholder="Search an address or suburb"
               onPick={(h) => update({ lat: h.lat.toFixed(5), lng: h.lng.toFixed(5), q: h.label, r: 4000 })}
             />
-          </div>
-          <div>
-            <label className="label" htmlFor="start">Check-in</label>
-            <input id="start" type="date" className="input" min={todayISO()} value={filters.start}
-              onChange={(e) => update({ start: e.target.value })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="end">Check-out</label>
-            <input id="end" type="date" className="input" min={filters.start || todayISO(1)} value={filters.end}
-              onChange={(e) => update({ end: e.target.value })} />
-          </div>
-          <div className="w-28">
-            <label className="label" htmlFor="max">Max price</label>
-            <input id="max" type="number" min="1" className="input" defaultValue={filters.max} placeholder="Any"
-              onBlur={(e) => update({ max: e.target.value })} />
-          </div>
-          <div>
-            <label className="label" htmlFor="size">Vehicle</label>
-            <select id="size" className="input" value={filters.size} onChange={(e) => update({ size: e.target.value })}>
-              <option value="">Any size</option>
-              {VEHICLE_SIZES.map((v) => <option key={v.value} value={v.value}>{v.label}: {v.hint}</option>)}
-            </select>
+          </Segment>
+          <div className="grid grid-cols-2 divide-x divide-slate-200 sm:grid-cols-4 lg:flex lg:divide-x">
+            <Segment label="Check-in" htmlFor="start">
+              <input id="start" type="date" className={BARE} min={todayISO()} value={filters.start}
+                onChange={(e) => update({ start: e.target.value })} />
+            </Segment>
+            <Segment label="Check-out" htmlFor="end">
+              <input id="end" type="date" className={BARE} min={filters.start || todayISO(1)} value={filters.end}
+                onChange={(e) => update({ end: e.target.value })} />
+            </Segment>
+            <Segment label="Max price" htmlFor="max" className="max-sm:border-t max-sm:border-slate-200 lg:w-32">
+              <input id="max" type="number" min="1" className={BARE} defaultValue={filters.max} placeholder="Any"
+                onBlur={(e) => update({ max: e.target.value })} />
+            </Segment>
+            <Segment label="Vehicle" htmlFor="size" className="max-sm:border-t max-sm:border-slate-200 lg:w-44">
+              <select id="size" className={`${BARE} cursor-pointer`} value={filters.size} onChange={(e) => update({ size: e.target.value })}>
+                <option value="">Any size</option>
+                {VEHICLE_SIZES.map((v) => <option key={v.value} value={v.value}>{v.label}: {v.hint}</option>)}
+              </select>
+            </Segment>
           </div>
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(340px,440px)_1fr]">
-        <div className="order-2 overflow-y-auto p-4 md:order-1">
-          <p className="mb-3 text-sm text-slate-600">
-            {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} in this area`}
-            {filters.start && filters.end ? " available for your dates" : ""}
-          </p>
-          <ul className="space-y-3">
+      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+          <div className="mb-5">
+            <h1 className="text-lg font-bold text-slate-900">
+              {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} ${filters.q ? `near ${filters.q.split(",")[0]}` : "in this area"}`}
+            </h1>
+            <p className="text-sm text-slate-500">
+              {filters.start && filters.end ? "Available for your dates" : "Add dates to see what's free"} · hosts approve every booking
+            </p>
+          </div>
+          <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
             {results.map((r) => (
-              <li key={r.id} onMouseEnter={() => setActive(r.id)} onMouseLeave={() => setActive(null)}>
-                <Link href={`/listings/${r.id}${dateQuery}`}
-                  className={`card flex gap-3 overflow-hidden p-2 transition hover:border-brand ${active === r.id ? "border-brand" : ""}`}>
-                  <div className="h-24 w-28 shrink-0 overflow-hidden rounded-lg bg-slate-100">
-                    {r.photo_path && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={photoUrl(r.photo_path)!} alt="" className="h-full w-full object-cover" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 py-1">
-                    <p className="truncate font-semibold">{r.title}</p>
-                    <p className="text-xs text-slate-500">
-                      {r.suburb} · {distance(r.distance_m)} away · fits {r.vehicle_size}
-                    </p>
-                    <div className="mt-2 flex items-center justify-between">
-                      <TrustBadge trust={trust[r.host_id]} compact />
-                      <span className="font-bold">{money(r.price_per_night)}<span className="text-xs font-normal text-slate-500">/night</span></span>
-                    </div>
-                  </div>
-                </Link>
+              <li key={r.id}>
+                <ListingCard
+                  id={r.id}
+                  href={`/listings/${r.id}${dateQuery}`}
+                  title={r.title}
+                  photo={r.photo_path}
+                  lines={[`${r.suburb} · ${distance(r.distance_m)} away`, `Fits ${sizeLabel(r.vehicle_size)}`]}
+                  price={money(r.price_per_night)}
+                  priceUnit="per night"
+                  trust={trust[r.host_id]}
+                  active={active === r.id}
+                  onHover={setActive}
+                />
               </li>
             ))}
           </ul>
           {results.length === 0 && !error && (
-            <div className="card p-6 text-center text-sm text-slate-600">
+            <div className="card p-8 text-center text-sm text-slate-600">
               No driveways here yet. Try zooming out, changing dates, or{" "}
               <Link href="/host/listings/new" className="font-semibold text-brand hover:underline">list your own</Link>.
             </div>

@@ -4,6 +4,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
 import { metresBetween, money, photoUrl } from "@/lib/format";
 import { EVENT_SELECT } from "@/components/EventCard";
+import { DrivewayArt } from "@/components/DrivewayArt";
 import { VEHICLE_SIZES, type EventWithVenue, type Listing, type ListingPrivate, type Profile, type Review } from "@/lib/types";
 import { Stars, UserChip } from "@/components/TrustBadge";
 import { BookingForm } from "./BookingForm";
@@ -68,20 +69,25 @@ export default async function ListingPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-4">
-        <h1 className="text-2xl font-bold">{listing.title}</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{listing.title}</h1>
         <p className="text-slate-600">{listing.suburb}</p>
         {!listing.is_active && <p className="mt-1 text-sm font-medium text-amber-700">This listing is currently unlisted.</p>}
       </div>
 
       {pics.length > 0 ? (
-        <div className="mb-8 grid h-72 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-96">
+        <div className="mb-8 grid h-72 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl sm:h-96">
           {pics.slice(0, 5).map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={src} src={src} alt="" className={`h-full w-full object-cover ${i === 0 ? "col-span-2 row-span-2" : ""} ${pics.length === 1 ? "col-span-4" : ""}`} />
           ))}
         </div>
       ) : (
-        <div className="mb-8 grid h-48 place-items-center rounded-xl bg-slate-100 text-slate-400">No photos yet</div>
+        <div className="relative mb-8 h-64 overflow-hidden rounded-2xl sm:h-96">
+          <DrivewayArt seed={listing.id} wide className="h-full w-full" />
+          <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
+            Illustration · the host hasn&apos;t added photos yet
+          </span>
+        </div>
       )}
 
       <div className="grid gap-10 lg:grid-cols-[1fr_380px]">

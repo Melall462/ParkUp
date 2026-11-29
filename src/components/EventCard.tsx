@@ -5,10 +5,10 @@ import type { EventWithVenue } from "@/lib/types";
 export function EventCard({ event }: { event: EventWithVenue }) {
   const badge = eventBadge(event.starts_at);
   return (
-    <Link href={`/events/${event.id}`} className="card flex items-center gap-4 p-4 transition hover:border-brand">
-      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-lg bg-teal-50 text-center leading-none text-brand">
+    <Link href={`/events/${event.id}`} className="card group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg">
+      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-center leading-none text-white shadow-sm">
         <div>
-          <p className="text-[11px] font-semibold">{badge.month}</p>
+          <p className="text-[11px] font-semibold text-teal-100">{badge.month}</p>
           <p className="text-xl font-extrabold">{badge.day}</p>
         </div>
       </div>
@@ -21,7 +21,7 @@ export function EventCard({ event }: { event: EventWithVenue }) {
           {eventDate(event.starts_at)} · {eventTime(event.starts_at)}
         </p>
       </div>
-      <span className="shrink-0 text-lg font-semibold text-brand" aria-hidden>→</span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 transition group-hover:bg-brand group-hover:text-white" aria-hidden>→</span>
     </Link>
   );
 }
