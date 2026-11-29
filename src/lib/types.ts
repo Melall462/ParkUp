@@ -28,6 +28,7 @@ export type Listing = {
   spots: number;
   rules: string;
   is_active: boolean;
+  event_price: number | null;
   approx_lat: number | null;
   approx_lng: number | null;
   created_at: string;
@@ -57,6 +58,29 @@ export type SearchResult = {
   photo_path: string | null;
 };
 
+export type Venue = {
+  id: string;
+  slug: string;
+  name: string;
+  suburb: string;
+  city: string;
+  lat: number;
+  lng: number;
+};
+
+export type ParkingEvent = {
+  id: string;
+  venue_id: string;
+  name: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+};
+
+export type EventWithVenue = ParkingEvent & { venue: Venue };
+
+export type EventSearchResult = SearchResult & { event_price: number };
+
 export type Booking = {
   id: string;
   listing_id: string;
@@ -69,6 +93,7 @@ export type Booking = {
   cancelled_by: string | null;
   total_price: number;
   created_at: string;
+  event_id: string | null;
 };
 
 export type Review = {

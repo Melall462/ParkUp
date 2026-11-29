@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
-import { money, photoUrl } from "@/lib/format";
-import { VEHICLE_SIZES, type Listing, type ListingPrivate, type Profile, type Review } from "@/lib/types";
+import { metresBetween, money, photoUrl } from "@/lib/format";
+import { EVENT_SELECT } from "@/components/EventCard";
+import { VEHICLE_SIZES, type EventWithVenue, type Listing, type ListingPrivate, type Profile, type Review } from "@/lib/types";
 import { Stars, UserChip } from "@/components/TrustBadge";
 import { BookingForm } from "./BookingForm";
 import { ListingMap } from "./ListingMap";
@@ -13,10 +14,10 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ start?: string; end?: string }>;
+  searchParams: Promise<{ start?: string; end?: string; event?: string }>;
 }) {
   const { id } = await params;
-  const { start, end } = await searchParams;
+  const { start, end, event: eventId } = await searchParams;
   const { supabase, user } = await getUser();
 
   const { data: listing } = await supabase.from("listings").select("*").eq("id", id).maybeSingle<Listing>();
@@ -41,6 +42,24 @@ export default async function ListingPage({
     ? await supabase.from("profiles").select("id, display_name").in("id", authorIds)
     : { data: [] };
   const authorName = new Map((authors ?? []).map((a) => [a.id, a.display_name as string]));
+
+  // Booking for an event (from an event page): only offered for upcoming events within 10 km.
+  const { data: event } = eventId && /^[0-9a-f-]{36}$/i.test(eventId)
+    ? await supabase.from("events").select(EVENT_SELECT).eq("id", eventId).maybeSingle<EventWithVenue>()
+    : { data: null };
+  const eventDistance = event && listing.approx_lat != null && listing.approx_lng != null
+    ? metresBetween({ lat: listing.approx_lat, lng: listing.approx_lng }, event.venue)
+    : null;
+  const bookingEvent = event && new Date(event.starts_at) > new Date() && eventDistance != null && eventDistance <= 10000
+    ? {
+        id: event.id,
+        name: event.name,
+        venue: event.venue.name,
+        startsAt: event.starts_at,
+        price: Number(listing.event_price ?? listing.price_per_night),
+        distanceM: eventDistance,
+      }
+    : null;
 
   const isHost = user?.id === listing.host_id;
   const size = VEHICLE_SIZES.find((v) => v.value === listing.vehicle_size);
@@ -69,10 +88,11 @@ export default async function ListingPage({
         <div className="space-y-8">
           {host && <UserChip id={host.id} name={host.display_name} avatar={host.avatar_url} trust={trustMap.get(host.id)} />}
 
-          <div className="grid grid-cols-3 gap-3 text-sm">
+          <div className={`grid gap-3 text-sm ${listing.event_price ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
             <Fact label="Fits up to" value={size ? `${size.label}` : listing.vehicle_size} hint={size?.hint} />
             <Fact label="Spots" value={String(listing.spots)} />
             <Fact label="Price" value={`${money(listing.price_per_night)}`} hint="per night" />
+            {listing.event_price && <Fact label="Event nights" value={money(listing.event_price)} hint="per event" />}
           </div>
 
           {listing.description && (
@@ -141,6 +161,7 @@ export default async function ListingPage({
               defaultStart={start}
               defaultEnd={end}
               disabled={!listing.is_active}
+              event={bookingEvent}
             />
           )}
         </aside>

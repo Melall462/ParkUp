@@ -19,6 +19,8 @@ export async function saveListing(listingId: string | null, _: ActionState, form
   const access_notes = String(form.get("access_notes") ?? "").trim().slice(0, 1000);
   const rules = String(form.get("rules") ?? "").trim().slice(0, 1000);
   const price = Number(form.get("price_per_night"));
+  const eventPriceRaw = String(form.get("event_price") ?? "").trim();
+  const event_price = eventPriceRaw === "" ? null : Number(eventPriceRaw);
   const spots = Math.trunc(Number(form.get("spots")));
   const vehicle_size = String(form.get("vehicle_size")) as VehicleSize;
   const lat = Number(form.get("lat"));
@@ -36,12 +38,14 @@ export async function saveListing(listingId: string | null, _: ActionState, form
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0))
     return { error: "Place the pin on the map so renters can find the driveway." };
   if (!(price > 0 && price < 10000)) return { error: "Enter a nightly price." };
+  if (event_price !== null && !(event_price > 0 && event_price < 10000))
+    return { error: "Enter an event price, or leave it blank." };
   if (!(spots >= 1 && spots <= 10)) return { error: "Spots must be between 1 and 10." };
   if (!SIZES.includes(vehicle_size)) return { error: "Choose the largest vehicle that fits." };
   // Photos must live in this user's folder of the bucket.
   photos = photos.filter((p) => typeof p === "string" && p.startsWith(`${user.id}/`)).slice(0, 10);
 
-  const fields = { title, description, suburb, price_per_night: price, spots, vehicle_size, rules, is_active };
+  const fields = { title, description, suburb, price_per_night: price, event_price, spots, vehicle_size, rules, is_active };
   let id = listingId;
   if (id) {
     const { error } = await supabase.from("listings").update(fields).eq("id", id).eq("host_id", user.id);

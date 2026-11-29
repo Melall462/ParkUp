@@ -22,6 +22,15 @@ const pinIcon = L.divIcon({
   iconSize: [0, 0],
 });
 
+// Venue marker: dark rounded label with a star, so it stands apart from the price bubbles.
+function venueIcon(name: string) {
+  return L.divIcon({
+    className: "",
+    html: `<div class="gm-venue"><span aria-hidden>★</span>${name.replace(/[<>&"]/g, "")}</div>`,
+    iconSize: [0, 0],
+  });
+}
+
 function Recenter({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number }) {
   const map = useMap();
   useEffect(() => {
@@ -61,6 +70,7 @@ export default function LeafletMap({
   pin,
   onPinMove,
   approxCircle,
+  venue,
   className = "h-full w-full",
 }: {
   center: { lat: number; lng: number };
@@ -71,6 +81,8 @@ export default function LeafletMap({
   pin?: { lat: number; lng: number } | null;
   onPinMove?: (lat: number, lng: number) => void;
   approxCircle?: { lat: number; lng: number } | null;
+  /** Event venue: a labelled marker plus a dashed ring showing the search radius. */
+  venue?: { lat: number; lng: number; name: string; radius?: number } | null;
   className?: string;
 }) {
   return (
@@ -91,6 +103,11 @@ export default function LeafletMap({
       {approxCircle && (
         <Circle center={[approxCircle.lat, approxCircle.lng]} radius={150} pathOptions={{ color: "#1A73E8", weight: 2, fillColor: "#1A73E8", fillOpacity: 0.15 }} />
       )}
+      {venue && venue.radius && (
+        <Circle center={[venue.lat, venue.lng]} radius={venue.radius} interactive={false}
+          pathOptions={{ color: "#0F766E", weight: 1.5, dashArray: "6 6", fillColor: "#0F766E", fillOpacity: 0.04 }} />
+      )}
+      {venue && <Marker position={[venue.lat, venue.lng]} icon={venueIcon(venue.name)} zIndexOffset={2000} interactive={false} />}
       {onPinMove && <ClickToPlace onPick={onPinMove} />}
       {pin && (
         <Marker

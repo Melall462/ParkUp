@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
-import { formatDate, money, nights } from "@/lib/format";
+import { eventDate, eventTime, formatDate, money, nights } from "@/lib/format";
+import { getEventsById } from "@/lib/events";
 import type { Booking, Listing, Profile } from "@/lib/types";
 import { UserChip } from "@/components/TrustBadge";
 import { StatusPill } from "@/components/StatusPill";
@@ -25,10 +26,11 @@ export default async function HostRequestsPage() {
   const bookings = (bookingRows ?? []) as Booking[];
   const renterIds = bookings.map((b) => b.renter_id);
 
-  const [{ data: renters }, trust, { data: myReviews }] = await Promise.all([
+  const [{ data: renters }, trust, { data: myReviews }, events] = await Promise.all([
     renterIds.length ? supabase.from("profiles").select("*").in("id", renterIds) : Promise.resolve({ data: [] }),
     getTrustScores(supabase, renterIds),
     supabase.from("reviews").select("booking_id").eq("author_id", user.id),
+    getEventsById(supabase, bookings.map((b) => b.event_id)),
   ]);
   const renterMap = new Map(((renters ?? []) as Profile[]).map((p) => [p.id, p]));
   const reviewed = new Set((myReviews ?? []).map((r) => r.booking_id));
@@ -59,6 +61,7 @@ export default async function HostRequestsPage() {
                 const renter = renterMap.get(b.renter_id);
                 const l = listingMap.get(b.listing_id);
                 const n = nights(b.start_date, b.end_date);
+                const ev = b.event_id ? events.get(b.event_id) : undefined;
                 return (
                   <li key={b.id} className="card space-y-3 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -68,7 +71,16 @@ export default async function HostRequestsPage() {
                     <div className="text-sm text-slate-700">
                       <p>
                         <Link href={`/listings/${b.listing_id}`} className="font-medium hover:underline">{l?.title}</Link>
-                        {" · "}{formatDate(b.start_date)} → {formatDate(b.end_date)} ({n} night{n > 1 ? "s" : ""}) · {money(b.total_price)}
+                        {" · "}
+                        {ev ? (
+                          <>
+                            <span className="font-medium text-brand">{ev.name}</span> at {ev.venue.name},{" "}
+                            {eventDate(ev.starts_at)} {eventTime(ev.starts_at)}
+                          </>
+                        ) : (
+                          <>{formatDate(b.start_date)} → {formatDate(b.end_date)} ({n} night{n > 1 ? "s" : ""})</>
+                        )}
+                        {" · "}{money(b.total_price)}
                       </p>
                       {b.vehicle_plate && <p className="text-slate-500">Plate: {b.vehicle_plate}</p>}
                       {b.message && <p className="mt-2 rounded-lg bg-slate-50 p-2 italic">&ldquo;{b.message}&rdquo;</p>}

@@ -31,3 +31,39 @@ export function dbError(err: { message?: string } | null | undefined, fallback =
   if (!err?.message) return fallback;
   return err.message.length < 140 ? err.message : fallback;
 }
+
+const NZ_TZ = "Pacific/Auckland";
+
+/** e.g. "Sat 13 Mar 2027" in Auckland time. */
+export function eventDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-NZ", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: NZ_TZ });
+}
+
+/** e.g. "7:30 pm" in Auckland time. */
+export function eventTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-NZ", { hour: "numeric", minute: "2-digit", timeZone: NZ_TZ });
+}
+
+/** Day and short month for a date badge, in Auckland time. */
+export function eventBadge(iso: string) {
+  const d = new Date(iso);
+  return {
+    day: d.toLocaleDateString("en-NZ", { day: "numeric", timeZone: NZ_TZ }),
+    month: d.toLocaleDateString("en-NZ", { month: "short", timeZone: NZ_TZ }).toUpperCase(),
+  };
+}
+
+/** Rough walking time: straight-line distance plus 25% for streets, at ~80 m a minute. */
+export function walkMinutes(m: number) {
+  return Math.max(1, Math.round((m * 1.25) / 80));
+}
+
+/** Great-circle distance in metres. */
+export function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371000;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+}

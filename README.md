@@ -5,6 +5,7 @@ Homeowners list spare driveway space; drivers book a spot for the night.
 **Stack:** Next.js 15 (App Router) · Tailwind v4 · Supabase (Postgres + PostGIS, Auth, Storage, RLS) · Leaflet + OpenStreetMap
 
 ## Features (v1)
+- **Event parking**: browse upcoming events (`/events`) and see free driveways within 1–5 km of the venue, with walking times. Hosts can set a separate event-night price. An event booking takes the driveway for the night of the event.
 - **Map search**: find driveways near an address, filtered by dates, max price and vehicle size. "Search this area" when you pan.
 - **Hosting**: list a driveway with photos, a draggable address pin, price, spots, vehicle size, rules and blocked dates.
 - **Host approval**: every booking is a request. The host sees the renter's trust score and reviews before approving.
@@ -20,13 +21,17 @@ Homeowners list spare driveway space; drivers book a spot for the night.
 
 ## Setup
 1. Create a Supabase project.
-2. Run `supabase/migrations/20261129000000_init.sql` in the SQL editor, or with `supabase db push`.
+2. Run every file in `supabase/migrations/`, in order, in the SQL editor, or with `supabase db push`. The last one seeds the Auckland venues and the first events.
 3. Optionally, run `supabase/seed.sql` for test accounts and listings. The logins are listed at the top of that file.
 4. `cp .env.example .env.local`, then fill in the project URL and anon/publishable key.
 5. `npm install`, then `npm run dev`. Open http://localhost:3000.
 
+## Adding events
+Add events in the Supabase dashboard: **Table editor → events**. Each event needs a `venue_id` (pick from `venues`), a `name`, and `starts_at`/`ends_at`, with times in Auckland time, e.g. `2027-03-13 19:30+13`. To add a venue, add a row to `venues` with its coordinates. Set `is_active` to false to hide an event.
+
 ## Where things live
 - `supabase/migrations/`: schema, RLS, booking/review RPCs, trust score, search, storage bucket, nightly pg_cron job
+- `src/app/events`: event list and per-event parking search
 - `src/app/search`: map search
 - `src/app/listings/[id]`: listing page and booking request
 - `src/app/host/*`: listing editor, request inbox, server actions

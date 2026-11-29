@@ -88,6 +88,26 @@ body {
   color: #fff;
 }
 
+/* Event venue label, centred on the venue. */
+.gm-venue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.4);
+}
+.gm-venue span {
+  color: #fcd877;
+}
+
 .gm-pin {
   width: max-content;
   transform: translate(-50%, -100%);

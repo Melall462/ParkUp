@@ -88,6 +88,14 @@ export function ListingForm({
           </div>
         </div>
         <div>
+          <label className="label" htmlFor="event_price">Event night price (optional)</label>
+          <input id="event_price" name="event_price" type="number" min="1" step="0.5" className="input"
+            defaultValue={listing?.event_price ?? ""} placeholder="Same as nightly price" />
+          <p className="mt-1 text-xs text-slate-500">
+            Charged when someone books your driveway for a concert or game nearby. Leave blank to use your nightly price.
+          </p>
+        </div>
+        <div>
           <label className="label" htmlFor="rules">House rules</label>
           <textarea id="rules" name="rules" rows={2} className="input" defaultValue={listing?.rules}
             placeholder="Arrive after 6pm, leave by 8am. No engine idling." />

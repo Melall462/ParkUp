@@ -25,6 +25,7 @@ export async function SiteHeader() {
           <Logo />
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium text-slate-700 sm:gap-3">
+          <Link href="/events" className="rounded px-2 py-1 hover:bg-slate-100">Events</Link>
           <Link href="/search" className="rounded px-2 py-1 hover:bg-slate-100">Find parking</Link>
           {user ? (
             <>

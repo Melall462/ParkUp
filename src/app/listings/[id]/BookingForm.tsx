@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestBooking } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
-import { money, nights, todayISO } from "@/lib/format";
+import { distance, eventDate, eventTime, money, nights, todayISO, walkMinutes } from "@/lib/format";
+
+export type BookingEvent = {
+  id: string;
+  name: string;
+  venue: string;
+  startsAt: string;
+  price: number;
+  distanceM: number | null;
+};
 
 export function BookingForm({
   listingId,
@@ -13,6 +22,7 @@ export function BookingForm({
   defaultStart,
   defaultEnd,
   disabled,
+  event,
 }: {
   listingId: string;
   price: number;
@@ -20,6 +30,8 @@ export function BookingForm({
   defaultStart?: string;
   defaultEnd?: string;
   disabled?: boolean;
+  /** When set, this is a booking for one event night at the event price. */
+  event?: BookingEvent | null;
 }) {
   const [state, action, pending] = useActionState(requestBooking.bind(null, listingId), undefined);
   const [start, setStart] = useState(defaultStart ?? todayISO());
@@ -28,6 +40,25 @@ export function BookingForm({
 
   return (
     <form action={action} className="card space-y-4 p-5">
+      {event ? (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand">Event parking</p>
+          <div>
+            <p className="font-semibold">{event.name}</p>
+            <p className="text-sm text-slate-600">{event.venue} · {eventDate(event.startsAt)} · {eventTime(event.startsAt)}</p>
+            {event.distanceM != null && (
+              <p className="text-sm text-slate-600">
+                {distance(event.distanceM)} from the venue, about {walkMinutes(event.distanceM)} min walk
+              </p>
+            )}
+          </div>
+          <p>
+            <span className="text-2xl font-bold">{money(event.price)}</span> <span className="text-slate-500">for the event</span>
+          </p>
+          <input type="hidden" name="event_id" value={event.id} />
+        </div>
+      ) : (
+      <>
       <p>
         <span className="text-2xl font-bold">{money(price)}</span> <span className="text-slate-500">/ night</span>
       </p>
@@ -43,6 +74,8 @@ export function BookingForm({
             onChange={(e) => setEnd(e.target.value)} required />
         </div>
       </div>
+      </>
+      )}
       <div>
         <label className="label" htmlFor="plate">Number plate</label>
         <input id="plate" name="vehicle_plate" className="input uppercase" maxLength={15} placeholder="ABC123" />
@@ -52,7 +85,7 @@ export function BookingForm({
         <textarea id="message" name="message" rows={3} className="input" maxLength={500}
           placeholder="Say hi, and mention what you're driving and when you'll arrive." />
       </div>
-      {n > 0 && (
+      {!event && n > 0 && (
         <div className="flex justify-between border-t border-slate-100 pt-3 text-sm">
           <span>{money(price)} × {n} night{n > 1 ? "s" : ""}</span>
           <span className="font-semibold">{money(price * n)}</span>
@@ -60,11 +93,16 @@ export function BookingForm({
       )}
       <FormMessage state={state} />
       {signedIn ? (
-        <button className="btn-primary w-full" disabled={pending || disabled || n <= 0}>
-          {pending ? "Sending…" : "Request to book"}
+        <button className="btn-primary w-full" disabled={pending || disabled || (!event && n <= 0)}>
+          {pending ? "Sending…" : event ? "Request this spot" : "Request to book"}
         </button>
       ) : (
-        <Link href={`/login?next=/listings/${listingId}`} className="btn-primary w-full">Sign in to book</Link>
+        <Link href={`/login?next=${encodeURIComponent(`/listings/${listingId}${event ? `?event=${event.id}` : ""}`)}`} className="btn-primary w-full">Sign in to book</Link>
+      )}
+      {event && (
+        <p className="text-center text-xs">
+          <Link href={`/listings/${listingId}`} className="text-slate-500 underline">Book regular nights instead</Link>
+        </p>
       )}
       <p className="text-center text-xs text-slate-500">
         You won&apos;t be charged. The host approves every request, and you settle payment with them directly.
