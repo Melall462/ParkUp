@@ -39,5 +39,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/geocode|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // Skip static files (images, icons, the map's worker script) and the public geocode API.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/geocode|brand/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mjs|js|css|map)$).*)"],
 };
