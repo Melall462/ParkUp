@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ParkUp">
+  <!-- Single-colour mark: house with a P knocked out. Inherits the surrounding text colour. -->
+  <path fill="currentColor" fill-rule="evenodd"
+        d="M32 11 L53 28 V49 a4 4 0 0 1 -4 4 H15 a4 4 0 0 1 -4 -4 V28 Z M25 29 v21 h5.8 v-6 h3.2 a7.5 7.5 0 0 0 0 -15 Z M30.8 34 v5 h3 a2.5 2.5 0 0 0 0 -5 Z"/>
+</svg>
