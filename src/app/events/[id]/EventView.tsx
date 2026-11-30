@@ -46,7 +46,7 @@ export function EventView({
   const href = (id: string) => `/listings/${id}?event=${eventId}`;
 
   return (
-    <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
       <div className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
         <div className="mb-6 flex flex-wrap items-end gap-4">
           <div>
@@ -72,7 +72,7 @@ export function EventView({
         <h2 className="mb-5 text-lg font-bold text-slate-900">
           {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} free within ${radius / 1000} km`}
         </h2>
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+        <ul className="grid gap-x-4 gap-y-7 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
           {results.map((r) => (
             <li key={r.id}>
               <ListingCard

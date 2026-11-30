@@ -46,9 +46,9 @@ export function ListingCard({
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate font-semibold text-slate-900">{title}</p>
+          <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900">{title}</p>
           {lines.map((l) => (
-            <p key={l} className="truncate text-sm text-slate-500">{l}</p>
+            <p key={l} className="truncate text-[13px] text-slate-500">{l}</p>
           ))}
         </div>
         <p className="shrink-0 text-right">
