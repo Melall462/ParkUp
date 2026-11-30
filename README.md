@@ -31,6 +31,9 @@ Homeowners list spare driveway space; drivers book a spot for the night.
 
 To remove it, run `supabase/remove_sample_data.sql` in the Supabase SQL editor. It also deletes the two `seed.sql` test accounts; comment that line out to keep them. Real accounts, venues and real events are left alone.
 
+## Walking times
+Walking times from a driveway to nearby venues follow real streets, using the free OpenStreetMap routing service (routing.openstreetmap.de, foot profile). Routes that cross the harbour are labelled as needing a ferry. Routes are stored in `listing_venue_walks`: they're computed automatically when a host saves a listing (using its approximate public location), and `node scripts/compute-walks.mjs > walks.sql` recalculates them for every listing, for example after adding venues or loading sample data. Run the printed SQL in the Supabase SQL editor.
+
 ## Adding events
 Add events in the Supabase dashboard: **Table editor → events**. Each event needs a `venue_id` (pick from `venues`), a `name`, and `starts_at`/`ends_at`, with times in Auckland time, e.g. `2027-03-13 19:30+13`. To add a venue, add a row to `venues` with its coordinates. Set `is_active` to false to hide an event.
 

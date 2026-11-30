@@ -65,6 +65,15 @@ export function walkMinutes(m: number) {
   return Math.max(1, Math.round((m * 1.25) / 80));
 }
 
+/**
+ * "12 min walk", or "Ferry + 8 min walk" when the route crosses the harbour.
+ * Falls back to an estimate from straight-line distance if no route has been computed yet.
+ */
+export function walkLabel(walk: { walk_min: number | null; ferry: boolean | null } | null | undefined, straightM: number) {
+  if (walk?.ferry) return `Ferry + ${walk.walk_min ?? 0} min walk`;
+  return `${walk?.walk_min ?? walkMinutes(straightM)} min walk`;
+}
+
 /** Great-circle distance in metres. */
 export function metresBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371000;

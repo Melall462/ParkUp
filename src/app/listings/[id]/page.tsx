@@ -51,6 +51,14 @@ export default async function ListingPage({
   const eventDistance = event && listing.approx_lat != null && listing.approx_lng != null
     ? metresBetween({ lat: listing.approx_lat, lng: listing.approx_lng }, event.venue)
     : null;
+  const { data: eventWalk } = event
+    ? await supabase
+        .from("listing_venue_walks")
+        .select("walk_m, walk_min, ferry")
+        .eq("listing_id", listing.id)
+        .eq("venue_id", event.venue_id)
+        .maybeSingle<{ walk_m: number; walk_min: number; ferry: boolean }>()
+    : { data: null };
   const bookingEvent = event && new Date(event.starts_at) > new Date() && eventDistance != null && eventDistance <= 10000
     ? {
         id: event.id,
@@ -59,6 +67,7 @@ export default async function ListingPage({
         startsAt: event.starts_at,
         price: Number(listing.event_price ?? listing.price_per_night),
         distanceM: eventDistance,
+        walk: eventWalk ?? null,
       }
     : null;
 

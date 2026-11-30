@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { updateListingWalks } from "@/lib/walks";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { dbError } from "@/lib/format";
@@ -72,6 +74,10 @@ export async function saveListing(listingId: string | null, _: ActionState, form
       .insert(photos.map((storage_path, sort) => ({ listing_id: id, storage_path, sort })));
     if (phErr) return { error: dbError(phErr) };
   }
+
+  // Look up real walking routes to nearby venues after the response is sent, so saving stays fast.
+  const listingForWalks = id;
+  after(() => updateListingWalks(supabase, listingForWalks));
 
   revalidatePath("/host/listings");
   revalidatePath(`/listings/${id}`);

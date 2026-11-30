@@ -79,7 +79,10 @@ export type ParkingEvent = {
 
 export type EventWithVenue = ParkingEvent & { venue: Venue };
 
-export type EventSearchResult = SearchResult & { event_price: number };
+/** Routed walk from a driveway to a venue; null fields until it has been computed. */
+export type RoutedWalk = { walk_m: number | null; walk_min: number | null; ferry: boolean | null };
+
+export type EventSearchResult = SearchResult & RoutedWalk & { event_price: number };
 
 export type Booking = {
   id: string;

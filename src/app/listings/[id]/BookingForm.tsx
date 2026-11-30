@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestBooking } from "./actions";
 import { FormMessage } from "@/components/FormMessage";
-import { distance, eventDate, eventTime, money, nights, todayISO, walkMinutes } from "@/lib/format";
+import { distance, eventDate, eventTime, money, nights, todayISO, walkLabel } from "@/lib/format";
 
 export type BookingEvent = {
   id: string;
@@ -13,6 +13,8 @@ export type BookingEvent = {
   startsAt: string;
   price: number;
   distanceM: number | null;
+  /** Routed walk to the venue, if computed. */
+  walk: { walk_m: number; walk_min: number; ferry: boolean } | null;
 };
 
 export function BookingForm({
@@ -48,7 +50,9 @@ export function BookingForm({
             <p className="text-sm text-slate-600">{event.venue} · {eventDate(event.startsAt)} · {eventTime(event.startsAt)}</p>
             {event.distanceM != null && (
               <p className="text-sm text-slate-600">
-                {distance(event.distanceM)} from the venue, about {walkMinutes(event.distanceM)} min walk
+                {event.walk?.ferry
+                  ? `${walkLabel(event.walk, event.distanceM)} to the venue (crosses the harbour)`
+                  : `${distance(event.walk?.walk_m ?? event.distanceM)} ${event.walk ? "walk" : "from the venue"}, about ${walkLabel(event.walk, event.distanceM)}`}
               </p>
             )}
           </div>

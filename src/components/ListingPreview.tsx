@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ListingImage } from "./DrivewayArt";
 import { Avatar, Stars, TrustBadge } from "./TrustBadge";
-import { distance, metresBetween, money, walkMinutes } from "@/lib/format";
+import { distance, metresBetween, money, walkLabel } from "@/lib/format";
 import type { MapVenue } from "./map/Map";
 import { VEHICLE_SIZES, type TrustScore, type VehicleSize } from "@/lib/types";
 
@@ -31,6 +31,8 @@ type Details = {
   price_per_night: number;
   host: { display_name: string; avatar_url: string | null } | null;
   reviews: { id: string; rating: number; comment: string }[];
+  /** Routed walks to nearby venues, by venue id. */
+  walks: Record<string, { walk_m: number; walk_min: number; ferry: boolean }>;
 };
 
 // Details are loaded on demand and kept for the session, so reopening a listing is instant.
@@ -40,7 +42,7 @@ async function loadDetails(listing: PreviewListing): Promise<Details> {
   const hit = cache.get(listing.id);
   if (hit) return hit;
   const supabase = createClient();
-  const [{ data: l }, { data: reviews }] = await Promise.all([
+  const [{ data: l }, { data: reviews }, { data: walks }] = await Promise.all([
     supabase
       .from("listings")
       .select("description, rules, event_price, price_per_night, host:profiles(display_name, avatar_url)")
@@ -54,6 +56,7 @@ async function loadDetails(listing: PreviewListing): Promise<Details> {
       .neq("comment", "")
       .order("created_at", { ascending: false })
       .limit(2),
+    supabase.from("listing_venue_walks").select("venue_id, walk_m, walk_min, ferry").eq("listing_id", listing.id),
   ]);
   const row = l as unknown as Omit<Details, "reviews"> | null;
   const details: Details = {
@@ -63,6 +66,9 @@ async function loadDetails(listing: PreviewListing): Promise<Details> {
     price_per_night: Number(row?.price_per_night ?? 0),
     host: row?.host ?? null,
     reviews: (reviews ?? []) as Details["reviews"],
+    walks: Object.fromEntries(
+      ((walks ?? []) as { venue_id: string; walk_m: number; walk_min: number; ferry: boolean }[]).map((w) => [w.venue_id, w]),
+    ),
   };
   cache.set(listing.id, details);
   return details;
@@ -111,10 +117,15 @@ export function ListingPreview({
 
   const size = VEHICLE_SIZES.find((v) => v.value === listing.vehicle_size);
   const here = { lat: listing.approx_lat, lng: listing.approx_lng };
+  // Prefer the real walking route; venues across the harbour need a ferry and go after walkable ones.
   const nearby = venues
-    .map((v) => ({ ...v, m: metresBetween(here, v) }))
-    .filter((v) => v.m <= NEARBY_VENUE_M)
-    .sort((a, b) => a.m - b.m)
+    .map((v) => {
+      const straight = metresBetween(here, v);
+      const walk = details?.walks[v.id];
+      return { ...v, straight, walk, m: walk ? walk.walk_m : Math.round(straight * 1.25) };
+    })
+    .filter((v) => v.straight <= NEARBY_VENUE_M && (v.walk?.ferry || v.m <= NEARBY_VENUE_M))
+    .sort((a, b) => Number(!!a.walk?.ferry) - Number(!!b.walk?.ferry) || a.m - b.m)
     .slice(0, 3);
 
   return (
@@ -155,7 +166,9 @@ export function ListingPreview({
 
       <section className="mt-5">
         <h3 className="mb-2 text-sm font-semibold text-slate-900">Nearby venues</h3>
-        {nearby.length === 0 ? (
+        {details === null ? (
+          <div className="h-16 animate-pulse rounded-2xl bg-slate-100" aria-label="Loading" />
+        ) : nearby.length === 0 ? (
           <p className="text-sm text-slate-500">No stadiums or event centres within walking distance.</p>
         ) : (
           <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
@@ -181,8 +194,12 @@ export function ListingPreview({
                     )}
                   </span>
                   <span className="shrink-0 text-right">
-                    <span className="block text-sm font-semibold text-slate-900">{walkMinutes(v.m)} min walk</span>
-                    <span className="block text-xs text-slate-500">{distance(v.m)}</span>
+                    <span className={`block text-sm font-semibold ${v.walk?.ferry ? "text-coral-700" : "text-slate-900"}`}>
+                      {walkLabel(v.walk ?? null, v.straight)}
+                    </span>
+                    <span className="block text-xs text-slate-500">
+                      {v.walk?.ferry ? "harbour crossing" : `${distance(v.m)}${v.walk ? "" : " approx."}`}
+                    </span>
                   </span>
                 </li>
               );

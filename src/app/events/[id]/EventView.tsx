@@ -8,7 +8,7 @@ import { ListingPreview } from "@/components/ListingPreview";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
 import { SplitPane } from "@/components/SplitPane";
-import { distance, money, walkMinutes } from "@/lib/format";
+import { distance, money, walkLabel } from "@/lib/format";
 import { VEHICLE_SIZES, type EventSearchResult, type TrustScore } from "@/lib/types";
 
 const RADII = [1000, 2000, 3000, 5000];
@@ -82,7 +82,7 @@ export function EventView({
             href={href(selected.id)}
             price={money(selected.event_price)}
             priceUnit="for the event"
-            meta={[`${distance(selected.distance_m)} from the venue`, `about ${walkMinutes(selected.distance_m)} min walk`]}
+            meta={[selected.ferry ? walkLabel(selected, selected.distance_m).toLowerCase() : `about ${walkLabel(selected, selected.distance_m)} to the venue`]}
             backLabel={`All ${results.length} driveways`}
             onClose={closePreview}
             venues={venues}
@@ -124,7 +124,7 @@ export function EventView({
                 href={href(r.id)}
                 title={r.title}
                 photo={r.photo_path}
-                lines={[`${r.suburb} · ${distance(r.distance_m)} from the venue`, `About ${walkMinutes(r.distance_m)} min walk`]}
+                lines={[r.ferry ? `${r.suburb} · across the harbour` : `${r.suburb} · ${distance(r.walk_m ?? r.distance_m)} ${r.walk_m ? "walk" : "from the venue"}`, r.ferry ? walkLabel(r, r.distance_m) : `About ${walkLabel(r, r.distance_m)}`]}
                 price={money(r.event_price)}
                 priceUnit="for the event"
                 trust={trust[r.host_id]}
