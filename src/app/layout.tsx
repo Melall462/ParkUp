@@ -3,13 +3,16 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
+import { siteUrl } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ParkUp: book a driveway near the action",
-  description: "Locals rent out spare driveway space for concerts, games and overnight stays.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: "ParkUp: book a driveway near the action", template: "%s | ParkUp" },
+  description: "Book a local's driveway a short walk from Auckland concerts, games and events. Hosts approve every booking.",
+  openGraph: { siteName: "ParkUp", locale: "en_NZ", type: "website" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

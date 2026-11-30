@@ -1,6 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser } from "@/lib/supabase/server";
+import { createClient, getUser } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
 import { metresBetween, money, photoUrl } from "@/lib/format";
 import { EVENT_SELECT } from "@/components/EventCard";
@@ -9,6 +10,16 @@ import { VEHICLE_SIZES, type EventWithVenue, type Listing, type ListingPrivate, 
 import { Stars, UserChip } from "@/components/TrustBadge";
 import { BookingForm } from "./BookingForm";
 import { ListingMap } from "./ListingMap";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: l } = await supabase.from("listings").select("title, suburb, description, price_per_night").eq("id", id).maybeSingle();
+  if (!l) return {};
+  const title = `${l.title} in ${l.suburb}`;
+  const description = `${money(Number(l.price_per_night))} a night. ${l.description}`.slice(0, 160);
+  return { title, description, openGraph: { title, description }, alternates: { canonical: `/listings/${id}` } };
+}
 
 export default async function ListingPage({
   params,

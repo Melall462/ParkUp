@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,18 @@ import { EventView } from "./EventView";
 
 const RADII = [1000, 2000, 3000, 5000];
 const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  if (!UUID.test(id)) return {};
+  const supabase = await createClient();
+  const { data: e } = await supabase.from("events").select(EVENT_SELECT).eq("id", id).maybeSingle<EventWithVenue>();
+  if (!e) return {};
+  const when = eventDate(e.starts_at);
+  const title = `${e.name} parking near ${e.venue.name}, ${when}`;
+  const description = `Book a driveway within walking distance of ${e.venue.name} for ${e.name} on ${when}. Local hosts in ${e.venue.suburb} and nearby, with walking times and reviews.`;
+  return { title, description, openGraph: { title, description }, alternates: { canonical: `/events/${id}` } };
+}
 
 export default async function EventPage({
   params,

@@ -3,7 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import { EventCard, EVENT_SELECT } from "@/components/EventCard";
 import type { EventWithVenue } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Events · ParkUp" };
+export const metadata: Metadata = {
+  title: "Event parking in Auckland",
+  description: "Upcoming concerts and games at Eden Park, Spark Arena and other Auckland venues. Book a driveway within walking distance.",
+};
 
 export default async function EventsPage() {
   const supabase = await createClient();

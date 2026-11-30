@@ -99,7 +99,7 @@ export default async function Home() {
             <h2 className="text-2xl font-bold tracking-tight">Got a spare driveway near a venue?</h2>
             <p className="mt-1 text-slate-300">List it in a couple of minutes. You set the price and approve every guest.</p>
           </div>
-          <Link href="/host/listings/new" className="btn shrink-0 rounded-full bg-white px-6 text-slate-900 hover:bg-teal-50">Start hosting</Link>
+          <Link href="/become-a-host" className="btn shrink-0 rounded-full bg-white px-6 text-slate-900 hover:bg-teal-50">See what you could earn</Link>
         </div>
       </section>
     </div>
