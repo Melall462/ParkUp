@@ -8,6 +8,7 @@ import { ListingPreview } from "@/components/ListingPreview";
 import { AddressSearch } from "@/components/AddressSearch";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
+import { SplitPane } from "@/components/SplitPane";
 import { distance, money, todayISO } from "@/lib/format";
 import { VEHICLE_SIZES, type SearchResult, type TrustScore } from "@/lib/types";
 
@@ -121,8 +122,8 @@ export function SearchView({
         </div>
       </div>
 
-      <div className="relative grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
-        <div ref={panelRef} className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+      <SplitPane className="min-h-0 flex-1">
+        <div ref={panelRef} className="@container order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
           {selected ? (
             <ListingPreview
               listing={selected}
@@ -144,7 +145,7 @@ export function SearchView({
               {filters.start && filters.end ? "Available for your dates" : "Add dates to see what's free"} · hosts approve every booking
             </p>
           </div>
-          <ul className="grid gap-x-4 gap-y-7 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-x-4 gap-y-7 @md:grid-cols-2 @2xl:grid-cols-3 @6xl:grid-cols-4">
             {results.map((r) => (
               <li key={r.id}>
                 <ListingCard
@@ -173,7 +174,7 @@ export function SearchView({
           )}
         </div>
 
-        <div className="relative order-1 h-72 md:order-2 md:h-auto">
+        <div className="relative h-72 md:h-full">
           <MapView
             center={center}
             zoom={14}
@@ -206,7 +207,7 @@ export function SearchView({
           )}
         </div>
         <LoadingOverlay show={pending} />
-      </div>
+      </SplitPane>
     </div>
   );
 }

@@ -97,6 +97,24 @@ function Recenter({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number 
   return null;
 }
 
+// Keep the map filling its box when the list/map divider is dragged.
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ animate: false }));
+    });
+    ro.observe(map.getContainer());
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
+  }, [map]);
+  return null;
+}
+
 // Fly to a selected pin, zooming in to street level if the map is further out.
 function FocusOn({ focus }: { focus?: { lat: number; lng: number } | null }) {
   const map = useMap();
@@ -166,6 +184,7 @@ export default function LeafletMap({
       <Recenter lat={center.lat} lng={center.lng} zoom={zoom} />
       <MoveWatcher onMoveEnd={onMoveEnd} />
       <FocusOn focus={focus} />
+      <AutoResize />
       {markers.map((m) => (
         <Marker
           key={m.id}

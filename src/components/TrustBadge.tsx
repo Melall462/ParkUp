@@ -2,12 +2,23 @@ import Link from "next/link";
 import { trustTier } from "@/lib/trust";
 import type { TrustScore } from "@/lib/types";
 
-export function TrustBadge({ trust, compact = false }: { trust: TrustScore | undefined; compact?: boolean }) {
+export function TrustBadge({
+  trust,
+  compact = false,
+  floating = false,
+}: {
+  trust: TrustScore | undefined;
+  compact?: boolean;
+  /** Laid over a photo: opaque background and a soft shadow. */
+  floating?: boolean;
+}) {
   if (!trust) return null;
   const tier = trustTier(trust.score, trust.review_count);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${tier.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+        floating ? `${tier.floatingClassName} shadow-sm backdrop-blur-sm` : tier.className
+      }`}
       title={`Trust score ${trust.score}/100`}
     >
       <ShieldIcon />

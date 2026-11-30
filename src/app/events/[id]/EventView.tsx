@@ -7,6 +7,7 @@ import { LoadingOverlay, PillSelect } from "@/components/LoadingOverlay";
 import { ListingPreview } from "@/components/ListingPreview";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
+import { SplitPane } from "@/components/SplitPane";
 import { distance, money, walkMinutes } from "@/lib/format";
 import { VEHICLE_SIZES, type EventSearchResult, type TrustScore } from "@/lib/types";
 
@@ -72,8 +73,8 @@ export function EventView({
   const href = (id: string) => `/listings/${id}?event=${eventId}`;
 
   return (
-    <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
-      <div ref={panelRef} className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+    <SplitPane className="min-h-0 flex-1">
+      <div ref={panelRef} className="@container order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
         {selected ? (
           <ListingPreview
             listing={selected}
@@ -114,7 +115,7 @@ export function EventView({
         <h2 className="mb-5 text-lg font-bold text-slate-900">
           {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} free within ${radius / 1000} km`}
         </h2>
-        <ul className="grid gap-x-4 gap-y-7 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-x-4 gap-y-7 @md:grid-cols-2 @2xl:grid-cols-3 @6xl:grid-cols-4">
           {results.map((r) => (
             <li key={r.id}>
               <ListingCard
@@ -145,7 +146,7 @@ export function EventView({
         )}
       </div>
 
-      <div className="relative order-1 h-72 md:order-2 md:h-auto">
+      <div className="relative h-72 md:h-full">
         <MapView
           center={{ lat: venue.lat, lng: venue.lng }}
           zoom={ZOOM[view.radius] ?? 14}
@@ -163,6 +164,6 @@ export function EventView({
         />
         <LoadingOverlay show={pending} />
       </div>
-    </div>
+    </SplitPane>
   );
 }

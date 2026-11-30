@@ -47,8 +47,8 @@ export function ListingCard({
       >
         <ListingImage path={photo} seed={id} className="transition duration-300 group-hover:scale-[1.04]" />
         {trust && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 shadow-sm">
-            <TrustBadge trust={trust} />
+          <span className="absolute left-3 top-3 flex">
+            <TrustBadge trust={trust} floating />
           </span>
         )}
       </div>

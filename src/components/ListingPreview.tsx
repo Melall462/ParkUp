@@ -112,8 +112,8 @@ export function ListingPreview({
       <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100">
         <ListingImage path={listing.photo_path} seed={listing.id} />
         {trust && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 shadow-sm">
-            <TrustBadge trust={trust} />
+          <span className="absolute left-3 top-3 flex">
+            <TrustBadge trust={trust} floating />
           </span>
         )}
       </div>
