@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ListingPreview } from "@/components/ListingPreview";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
 import { distance, money, walkMinutes } from "@/lib/format";
@@ -35,6 +36,19 @@ export function EventView({
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const selected = results.find((r) => r.id === selectedId) ?? null;
+  const focus = useMemo(() => (selected ? { lat: selected.approx_lat, lng: selected.approx_lng } : null), [selected]);
+  const select = useCallback((id: string) => {
+    setSelectedId(id);
+    panelRef.current?.scrollTo({ top: 0 });
+  }, []);
+  const closePreview = useCallback(() => setSelectedId(null), []);
+  // Close the preview if a new search no longer includes that driveway.
+  useEffect(() => {
+    if (selectedId && !results.some((r) => r.id === selectedId)) setSelectedId(null);
+  }, [results, selectedId]);
 
   function update(patch: Record<string, string | number | null>) {
     const next = new URLSearchParams(params.toString());
@@ -49,7 +63,20 @@ export function EventView({
 
   return (
     <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
-      <div className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+      <div ref={panelRef} className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+        {selected ? (
+          <ListingPreview
+            listing={selected}
+            trust={trust[selected.host_id]}
+            href={href(selected.id)}
+            price={money(selected.event_price)}
+            priceUnit="for the event"
+            meta={[`${distance(selected.distance_m)} from the venue`, `about ${walkMinutes(selected.distance_m)} min walk`]}
+            backLabel={`All ${results.length} driveways`}
+            onClose={closePreview}
+          />
+        ) : (
+        <>
         <div className="mb-6 flex flex-wrap items-end gap-4">
           <div>
             <span className="label">Distance from venue</span>
@@ -88,6 +115,7 @@ export function EventView({
                 trust={trust[r.host_id]}
                 active={active === r.id}
                 onHover={setActive}
+                onSelect={select}
               />
             </li>
           ))}
@@ -98,6 +126,8 @@ export function EventView({
             <Link href="/host/listings/new" className="font-semibold text-brand hover:underline">list yours</Link>{" "}
             if you live nearby.
           </div>
+        )}
+        </>
         )}
       </div>
 
@@ -111,9 +141,10 @@ export function EventView({
             lat: r.approx_lat,
             lng: r.approx_lng,
             label: money(r.event_price),
-            active: active === r.id,
+            active: active === r.id || selectedId === r.id,
           }))}
-          onMarkerClick={(id) => router.push(href(id))}
+          onMarkerClick={select}
+          focus={focus}
           venues={venues}
         />
       </div>

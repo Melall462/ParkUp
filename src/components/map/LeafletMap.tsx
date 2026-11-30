@@ -97,6 +97,16 @@ function Recenter({ lat, lng, zoom }: { lat: number; lng: number; zoom?: number 
   return null;
 }
 
+// Fly to a selected pin, zooming in to street level if the map is further out.
+function FocusOn({ focus }: { focus?: { lat: number; lng: number } | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!focus) return;
+    map.flyTo([focus.lat, focus.lng], Math.max(map.getZoom(), 15), { duration: 0.6 });
+  }, [focus, map]);
+  return null;
+}
+
 function MoveWatcher({ onMoveEnd }: { onMoveEnd?: (c: { lat: number; lng: number; radius: number }) => void }) {
   const map = useMapEvents({
     moveend() {
@@ -130,6 +140,7 @@ export default function LeafletMap({
   approxCircle,
   venue,
   venues,
+  focus,
   className = "h-full w-full",
 }: {
   center: { lat: number; lng: number };
@@ -144,6 +155,8 @@ export default function LeafletMap({
   venue?: { lat: number; lng: number; name: string; radius?: number } | null;
   /** Stadiums and events centres to show as violet pins. */
   venues?: MapVenue[];
+  /** Point to fly to, e.g. the listing being previewed. */
+  focus?: { lat: number; lng: number } | null;
   className?: string;
 }) {
   return (
@@ -152,6 +165,7 @@ export default function LeafletMap({
       <ZoomControl position="bottomright" />
       <Recenter lat={center.lat} lng={center.lng} zoom={zoom} />
       <MoveWatcher onMoveEnd={onMoveEnd} />
+      <FocusOn focus={focus} />
       {markers.map((m) => (
         <Marker
           key={m.id}

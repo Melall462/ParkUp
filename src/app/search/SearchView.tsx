@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ListingPreview } from "@/components/ListingPreview";
 import { AddressSearch } from "@/components/AddressSearch";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
@@ -47,6 +48,21 @@ export function SearchView({
   const params = useSearchParams();
   const [active, setActive] = useState<string | null>(null);
   const [moved, setMoved] = useState<{ lat: number; lng: number; radius: number } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const selected = results.find((r) => r.id === selectedId) ?? null;
+  const focus = useMemo(() => (selected ? { lat: selected.approx_lat, lng: selected.approx_lng } : null), [selected]);
+
+  const select = useCallback((id: string) => {
+    setSelectedId(id);
+    setMoved(null);
+    panelRef.current?.scrollTo({ top: 0 });
+  }, []);
+  const closePreview = useCallback(() => setSelectedId(null), []);
+  // Close the preview if a new search no longer includes that driveway.
+  useEffect(() => {
+    if (selectedId && !results.some((r) => r.id === selectedId)) setSelectedId(null);
+  }, [results, selectedId]);
 
   function update(patch: Record<string, string | number | null>) {
     const next = new URLSearchParams(params.toString());
@@ -95,7 +111,20 @@ export function SearchView({
       </div>
 
       <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
-        <div className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+        <div ref={panelRef} className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
+          {selected ? (
+            <ListingPreview
+              listing={selected}
+              trust={trust[selected.host_id]}
+              href={`/listings/${selected.id}${dateQuery}`}
+              price={money(selected.price_per_night)}
+              priceUnit="per night"
+              meta={[`${distance(selected.distance_m)} away`]}
+              backLabel={`All ${results.length} driveways`}
+              onClose={closePreview}
+            />
+          ) : (
+          <>
           <div className="mb-5">
             <h1 className="text-lg font-bold text-slate-900">
               {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} ${filters.q ? `near ${filters.q.split(",")[0]}` : "in this area"}`}
@@ -118,6 +147,7 @@ export function SearchView({
                   trust={trust[r.host_id]}
                   active={active === r.id}
                   onHover={setActive}
+                  onSelect={select}
                 />
               </li>
             ))}
@@ -127,6 +157,8 @@ export function SearchView({
               No driveways here yet. Try zooming out, changing dates, or{" "}
               <Link href="/host/listings/new" className="font-semibold text-brand hover:underline">list your own</Link>.
             </div>
+          )}
+          </>
           )}
         </div>
 
@@ -139,11 +171,14 @@ export function SearchView({
               lat: r.approx_lat,
               lng: r.approx_lng,
               label: money(r.price_per_night),
-              active: active === r.id,
+              active: active === r.id || selectedId === r.id,
             }))}
-            onMarkerClick={(id) => router.push(`/listings/${id}${dateQuery}`)}
+            onMarkerClick={select}
+            focus={focus}
             venues={venues}
             onMoveEnd={(c) => {
+              // Moves while previewing a listing (including flying to it) don't count as a new search area.
+              if (selectedId) return;
               if (Math.abs(c.lat - center.lat) > 0.002 || Math.abs(c.lng - center.lng) > 0.002) setMoved(c);
             }}
           />

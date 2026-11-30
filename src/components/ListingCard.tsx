@@ -15,6 +15,7 @@ export function ListingCard({
   trust,
   active,
   onHover,
+  onSelect,
 }: {
   id: string;
   href: string;
@@ -26,6 +27,8 @@ export function ListingCard({
   trust?: TrustScore;
   active?: boolean;
   onHover?: (id: string | null) => void;
+  /** Plain clicks call this instead of navigating (ctrl/cmd-click still opens the page). */
+  onSelect?: (id: string) => void;
 }) {
   return (
     <Link
@@ -33,6 +36,11 @@ export function ListingCard({
       className="group block"
       onMouseEnter={() => onHover?.(id)}
       onMouseLeave={() => onHover?.(null)}
+      onClick={(e) => {
+        if (!onSelect || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        onSelect(id);
+      }}
     >
       <div
         className={`relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100 ring-2 transition ${active ? "ring-brand" : "ring-transparent"}`}
