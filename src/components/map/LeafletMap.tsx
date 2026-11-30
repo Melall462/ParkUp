@@ -50,9 +50,9 @@ function VenueMarkers({ venues, exclude }: { venues: MapVenue[]; exclude?: { lat
                 <ul className="mt-2 space-y-1.5">
                   {v.events.map((e) => (
                     <li key={e.id}>
-                      <Link href={`/events/${e.id}`} className="block rounded-lg bg-violet-50 px-2.5 py-1.5 hover:bg-violet-100">
-                        <span className="block text-xs font-semibold text-violet-900">{e.name}</span>
-                        <span className="block text-[11px] text-violet-700">{e.date} · find parking →</span>
+                      <Link href={`/events/${e.id}`} className="block rounded-lg bg-coral-50 px-2.5 py-1.5 hover:bg-coral-100">
+                        <span className="block text-xs font-semibold text-coral-900">{e.name}</span>
+                        <span className="block text-[11px] text-coral-700">{e.date} · find parking →</span>
                       </Link>
                     </li>
                   ))}
@@ -76,7 +76,7 @@ function priceIcon(label: string, active: boolean) {
 // Classic Google-style red teardrop pin with a dark centre.
 const pinIcon = L.divIcon({
   className: "",
-  html: `<div class="gm-pin"><svg width="27" height="43" viewBox="0 0 27 43"><path d="M13.5 0C6 0 0 6 0 13.5 0 23.6 13.5 43 13.5 43S27 23.6 27 13.5C27 6 21 0 13.5 0z" fill="#EA4335" stroke="#C5221F" stroke-width="1"/><circle cx="13.5" cy="13.5" r="4.8" fill="#B31412"/></svg></div>`,
+  html: `<div class="gm-pin"><svg width="27" height="43" viewBox="0 0 27 43"><path d="M13.5 0C6 0 0 6 0 13.5 0 23.6 13.5 43 13.5 43S27 23.6 27 13.5C27 6 21 0 13.5 0z" fill="#0F766E" stroke="#115E59" stroke-width="1"/><circle cx="13.5" cy="13.5" r="4.8" fill="#FFFFFF"/></svg></div>`,
   iconSize: [0, 0],
 });
 
@@ -153,7 +153,7 @@ export default function LeafletMap({
   approxCircle?: { lat: number; lng: number } | null;
   /** Event venue: a labelled marker plus a dashed ring showing the search radius. */
   venue?: { lat: number; lng: number; name: string; radius?: number } | null;
-  /** Stadiums and events centres to show as violet pins. */
+  /** Stadiums and events centres to show as coral pins. */
   venues?: MapVenue[];
   /** Point to fly to, e.g. the listing being previewed. */
   focus?: { lat: number; lng: number } | null;
@@ -176,11 +176,11 @@ export default function LeafletMap({
         />
       ))}
       {approxCircle && (
-        <Circle center={[approxCircle.lat, approxCircle.lng]} radius={150} pathOptions={{ color: "#1A73E8", weight: 2, fillColor: "#1A73E8", fillOpacity: 0.15 }} />
+        <Circle center={[approxCircle.lat, approxCircle.lng]} radius={150} pathOptions={{ color: "#0F766E", weight: 2, fillColor: "#0F766E", fillOpacity: 0.12 }} />
       )}
       {venue && venue.radius && (
         <Circle center={[venue.lat, venue.lng]} radius={venue.radius} interactive={false}
-          pathOptions={{ color: "#0F766E", weight: 1.5, dashArray: "6 6", fillColor: "#0F766E", fillOpacity: 0.04 }} />
+          pathOptions={{ color: "#E4572E", weight: 2, opacity: 0.7, dashArray: "6 6", fill: false }} />
       )}
       {venues && venues.length > 0 && <VenueMarkers venues={venues} exclude={venue} />}
       {venue && <Marker position={[venue.lat, venue.lng]} icon={venueIcon(venue.name)} zIndexOffset={2000} interactive={false} />}

@@ -5,10 +5,10 @@ import type { EventWithVenue } from "@/lib/types";
 export function EventCard({ event }: { event: EventWithVenue }) {
   const badge = eventBadge(event.starts_at);
   return (
-    <Link href={`/events/${event.id}`} className="card group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg">
-      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-teal-600 to-teal-800 text-center leading-none text-white shadow-sm">
+    <Link href={`/events/${event.id}`} className="card group flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:border-coral-200 hover:shadow-lg">
+      <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-coral-500 to-coral-700 text-center leading-none text-white shadow-sm">
         <div>
-          <p className="text-[11px] font-semibold text-teal-100">{badge.month}</p>
+          <p className="text-[11px] font-semibold text-coral-100">{badge.month}</p>
           <p className="text-xl font-extrabold">{badge.day}</p>
         </div>
       </div>

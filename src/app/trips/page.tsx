@@ -45,7 +45,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold">Your trips</h1>
       {requested && (
-        <p className="mb-6 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+        <p className="mb-6 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">
           Request sent! You&apos;ll see the exact address here as soon as the host approves.
         </p>
       )}
@@ -81,7 +81,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
                   <StatusPill status={b.status} />
                 </div>
                 {(b.status === "approved" || b.status === "completed") && priv && (
-                  <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+                  <div className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900">
                     <p className="font-semibold">{priv.address}</p>
                     {priv.access_notes && <p className="mt-1 whitespace-pre-line">{priv.access_notes}</p>}
                   </div>

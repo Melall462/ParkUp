@@ -42,9 +42,9 @@ export default async function EventPage({
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-900 px-4 py-5 text-white sm:px-6 lg:px-8">
         <Link href="/events" className="text-sm text-slate-300 hover:text-white">← All events</Link>
         <div className="mt-2 flex items-center gap-4">
-          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white/10 text-center leading-none ring-1 ring-white/15">
+          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-coral-500 to-coral-700 text-center leading-none shadow-lg shadow-black/20">
             <div>
-              <p className="text-[11px] font-semibold text-teal-200">{badge.month}</p>
+              <p className="text-[11px] font-semibold text-coral-100">{badge.month}</p>
               <p className="text-xl font-extrabold">{badge.day}</p>
             </div>
           </div>

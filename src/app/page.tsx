@@ -21,7 +21,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-14 sm:px-6 md:grid-cols-[1.1fr_1fr] md:pt-20">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-teal-800 shadow-sm ring-1 ring-teal-100">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-500" /> Now booking Auckland events
+              <span className="h-1.5 w-1.5 rounded-full bg-coral-500" /> Now booking Auckland events
             </span>
             <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
               Park in a real driveway, a short walk from the action.
@@ -45,7 +45,7 @@ export default async function Home() {
             </ul>
           </div>
           <div className="relative hidden md:block">
-            <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-teal-200/50 to-sky-200/40 blur-2xl" aria-hidden />
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-teal-200/50 to-coral-200/40 blur-2xl" aria-hidden />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-2xl shadow-teal-900/20 ring-1 ring-black/5">
               <DrivewayArt seed="parkup-hero-2" className="h-full w-full" />
             </div>

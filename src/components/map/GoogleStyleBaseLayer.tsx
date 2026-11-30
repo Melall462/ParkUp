@@ -34,8 +34,8 @@ const C = {
   trunk: "#fdeeb4",
   trunkCasing: "#ecc96c",
   rail: "#cfcfcf",
-  venueFill: "#e7dcfb",
-  venueOutline: "#8b5cf6",
+  venueFill: "#ffe7dd",
+  venueOutline: "#e4572e",
   label: "#5f6368",
   placeLabel: "#3c4043",
 };

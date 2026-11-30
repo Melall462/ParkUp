@@ -10,6 +10,18 @@
   --color-foreground: var(--foreground);
   --color-brand: #0f766e;
   --color-brand-dark: #115e59;
+  /* Two-colour system: brand teal = parking and your actions; coral = events and venues.
+     Coral matches the car in the driveway illustrations. Neutrals are slate; amber warns, red errors. */
+  --color-coral-50: #fff5f1;
+  --color-coral-100: #ffe7dd;
+  --color-coral-200: #ffcdb9;
+  --color-coral-300: #fdaa8a;
+  --color-coral-400: #f6825a;
+  --color-coral-500: #ec6a3f;
+  --color-coral-600: #e4572e;
+  --color-coral-700: #c0421f;
+  --color-coral-800: #9c361c;
+  --color-coral-900: #7f301c;
   --font-sans: var(--font-jakarta);
   --font-mono: var(--font-geist-mono);
 }
@@ -108,7 +120,7 @@ body {
   transform: translate(-50%, calc(-100% - 7px)) scale(1.08);
 }
 .gm-price-active {
-  background: #1a73e8;
+  background: #0f766e;
   color: #fff;
 }
 
@@ -121,19 +133,19 @@ body {
   transform: translate(-50%, -50%);
   padding: 5px 10px;
   border-radius: 8px;
-  background: #6d28d9;
+  background: #e4572e;
   color: #fff;
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   border: 2px solid #fff;
-  box-shadow: 0 2px 8px rgba(76, 29, 149, 0.45);
+  box-shadow: 0 2px 8px rgba(192, 66, 31, 0.4);
 }
 .gm-venue span {
-  color: #fcd877;
+  color: #ffe7dd;
 }
 
-/* Stadium / events-centre pins: violet, matching the stadium shapes on the map. */
+/* Stadium / events-centre pins: coral, matching the stadium shapes on the map. */
 .gm-venue-pin {
   display: inline-flex;
   align-items: center;
@@ -148,16 +160,16 @@ body {
   width: 26px;
   height: 26px;
   border-radius: 9999px;
-  background: #7c3aed;
+  background: #e4572e;
   color: #fff;
   border: 2px solid #fff;
-  box-shadow: 0 1px 4px rgba(76, 29, 149, 0.45);
+  box-shadow: 0 1px 4px rgba(192, 66, 31, 0.45);
 }
 .gm-venue-pin-label {
   padding: 2px 7px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.92);
-  color: #5b21b6;
+  color: #c0421f;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;

@@ -12,7 +12,7 @@ export async function getEventsById(supabase: SupabaseClient, ids: (string | nul
   return new Map(((data ?? []) as EventWithVenue[]).map((e) => [e.id, e]));
 }
 
-/** Every venue with its next three upcoming events, for the violet venue pins on maps. */
+/** Every venue with its next three upcoming events, for the coral venue pins on maps. */
 export async function getMapVenues(supabase: SupabaseClient): Promise<MapVenue[]> {
   const [{ data: venues }, { data: events }] = await Promise.all([
     supabase.from("venues").select("id, name, lat, lng"),

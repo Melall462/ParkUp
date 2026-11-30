@@ -42,7 +42,7 @@ export function BookingForm({
     <form action={action} className="card space-y-4 p-5">
       {event ? (
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand">Event parking</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-coral-600">Event parking</p>
           <div>
             <p className="font-semibold">{event.name}</p>
             <p className="text-sm text-slate-600">{event.venue} · {eventDate(event.startsAt)} · {eventTime(event.startsAt)}</p>

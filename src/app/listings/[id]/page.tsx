@@ -117,7 +117,7 @@ export default async function ListingPage({
           <section>
             <h2 className="mb-2 font-semibold">Location</h2>
             {priv ? (
-              <div className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+              <div className="mb-3 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">
                 <p className="font-semibold">{priv.address}</p>
                 {priv.access_notes && <p className="mt-1 whitespace-pre-line">{priv.access_notes}</p>}
               </div>

@@ -2,10 +2,10 @@ import type { BookingStatus } from "@/lib/types";
 
 const STYLES: Record<BookingStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
-  approved: "bg-emerald-100 text-emerald-800",
+  approved: "bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-200",
   declined: "bg-slate-100 text-slate-600",
   cancelled: "bg-slate-100 text-slate-600",
-  completed: "bg-sky-100 text-sky-800",
+  completed: "bg-slate-100 text-slate-700",
 };
 const LABELS: Record<BookingStatus, string> = {
   pending: "Awaiting host",
