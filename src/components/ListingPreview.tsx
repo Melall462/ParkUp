@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ListingImage } from "./DrivewayArt";
 import { Avatar, Stars, TrustBadge } from "./TrustBadge";
-import { money } from "@/lib/format";
+import { distance, metresBetween, money, walkMinutes } from "@/lib/format";
+import type { MapVenue } from "./map/Map";
 import { VEHICLE_SIZES, type TrustScore, type VehicleSize } from "@/lib/types";
 
 export type PreviewListing = {
@@ -16,7 +17,12 @@ export type PreviewListing = {
   vehicle_size: VehicleSize;
   spots: number;
   photo_path: string | null;
+  approx_lat: number;
+  approx_lng: number;
 };
+
+// Venues further than this aren't really "walk to the game" territory.
+const NEARBY_VENUE_M = 5000;
 
 type Details = {
   description: string;
@@ -72,6 +78,7 @@ export function ListingPreview({
   meta,
   backLabel,
   onClose,
+  venues = [],
 }: {
   listing: PreviewListing;
   trust?: TrustScore;
@@ -82,6 +89,8 @@ export function ListingPreview({
   meta: string[];
   backLabel: string;
   onClose: () => void;
+  /** All venues; the closest few are listed with walking times. */
+  venues?: MapVenue[];
 }) {
   const [details, setDetails] = useState<Details | null>(cache.get(listing.id) ?? null);
 
@@ -101,6 +110,12 @@ export function ListingPreview({
   }, [onClose]);
 
   const size = VEHICLE_SIZES.find((v) => v.value === listing.vehicle_size);
+  const here = { lat: listing.approx_lat, lng: listing.approx_lng };
+  const nearby = venues
+    .map((v) => ({ ...v, m: metresBetween(here, v) }))
+    .filter((v) => v.m <= NEARBY_VENUE_M)
+    .sort((a, b) => a.m - b.m)
+    .slice(0, 3);
 
   return (
     <div className="flex min-h-full flex-col">
@@ -137,6 +152,44 @@ export function ListingPreview({
           value={details ? money(Number(details.event_price ?? details.price_per_night)) : "…"}
         />
       </div>
+
+      <section className="mt-5">
+        <h3 className="mb-2 text-sm font-semibold text-slate-900">Nearby venues</h3>
+        {nearby.length === 0 ? (
+          <p className="text-sm text-slate-500">No stadiums or event centres within walking distance.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
+            {nearby.map((v) => {
+              const next = v.events[0];
+              return (
+                <li key={v.id} className="flex items-center gap-3 px-3 py-2.5">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral-50 text-coral-600" aria-hidden>
+                    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <ellipse cx="12" cy="9" rx="9" ry="4" />
+                      <path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9" />
+                      <path d="M7 12.5v4M12 13v5M17 12.5v4" />
+                    </svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-slate-900">{v.name}</span>
+                    {next ? (
+                      <Link href={`/events/${next.id}`} className="block truncate text-xs text-coral-700 hover:underline">
+                        Next: {next.name} · {next.date}
+                      </Link>
+                    ) : (
+                      <span className="block text-xs text-slate-400">No upcoming events</span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-sm font-semibold text-slate-900">{walkMinutes(v.m)} min walk</span>
+                    <span className="block text-xs text-slate-500">{distance(v.m)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       <Link href={`/profile/${listing.host_id}`} className="mt-5 flex items-center gap-3 rounded-2xl border border-slate-200 p-3 transition hover:bg-slate-50">
         {details?.host ? (

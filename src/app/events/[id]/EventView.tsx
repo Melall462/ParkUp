@@ -85,6 +85,7 @@ export function EventView({
             meta={[`${distance(selected.distance_m)} from the venue`, `about ${walkMinutes(selected.distance_m)} min walk`]}
             backLabel={`All ${results.length} driveways`}
             onClose={closePreview}
+            venues={venues}
           />
         ) : (
         <>

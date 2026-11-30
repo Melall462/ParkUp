@@ -134,6 +134,7 @@ export function SearchView({
               meta={[`${distance(selected.distance_m)} away`]}
               backLabel={`All ${results.length} driveways`}
               onClose={closePreview}
+            venues={venues}
             />
           ) : (
           <>
