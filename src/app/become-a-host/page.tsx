@@ -7,7 +7,7 @@ import { EarningsCalculator, type CalculatorVenue } from "./EarningsCalculator";
 export const metadata: Metadata = {
   title: "Rent out your driveway on event nights",
   description:
-    "Live near Eden Park, Spark Arena or another Auckland venue? List your spare driveway on ParkUp, approve every driver, and earn on concert and game nights.",
+    "Live near Eden Park, Spark Arena or another Auckland venue? List your spare driveway on PullUp, approve every driver, and earn on concert and game nights.",
 };
 
 const STEPS = [
@@ -28,7 +28,7 @@ const FAQ = [
   ["Is my address shown publicly?", "No. People browsing only see an area of about 150 m. The exact address and your arrival notes are shared once you approve a booking."],
   ["What if I need my driveway that night?", "Block the date in your listing, or simply decline the request. You're never obliged to accept a booking."],
   ["How do I get paid?", "During early access you arrange payment with the driver directly. Secure in-app payments are on the way, and we'll let you know before anything changes."],
-  ["What does it cost?", "Listing is free. The calculator shows earnings before any ParkUp fees."],
+  ["What does it cost?", "Listing is free. The calculator shows earnings before any PullUp fees."],
   ["Do I need permission or insurance?", "Check that your home insurance is happy with visitors parking on your property, and that occasional paid parking is allowed where you live. If you're renting, check with your landlord."],
 ];
 
@@ -56,7 +56,7 @@ export default async function BecomeAHostPage({ searchParams }: { searchParams: 
               Your spare driveway could pay on every big night.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-600">
-              Thousands of people drive to concerts and games near you. List your driveway on ParkUp, choose who parks, and earn
+              Thousands of people drive to concerts and games near you. List your driveway on PullUp, choose who parks, and earn
               from space that usually sits empty.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

@@ -10,9 +10,9 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "ParkUp: book a driveway near the action", template: "%s | ParkUp" },
+  title: { default: "PullUp: book a driveway near the action", template: "%s | PullUp" },
   description: "Book a local's driveway a short walk from Auckland concerts, games and events. Hosts approve every booking.",
-  openGraph: { siteName: "ParkUp", locale: "en_NZ", type: "website" },
+  openGraph: { siteName: "PullUp", locale: "en_NZ", type: "website" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

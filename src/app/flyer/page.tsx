@@ -48,7 +48,7 @@ export default async function FlyerPage({ searchParams }: { searchParams: Promis
           <DrivewayArt seed={`flyer-${venue?.slug}`} wide className="h-full w-full" />
           <div className="absolute left-[12mm] top-[10mm] flex items-center gap-2 rounded-full bg-white/95 py-1.5 pl-1.5 pr-4 shadow">
             <LogoMark size={30} />
-            <span className="text-lg font-bold text-slate-900">Park<span className="text-brand">Up</span></span>
+            <span className="text-lg font-bold text-slate-900">Pull<span className="text-brand">Up</span></span>
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default async function FlyerPage({ searchParams }: { searchParams: Promis
             <div>
               <p className="text-[20pt] font-extrabold leading-tight">Scan to see what you could earn</p>
               <p className="mt-1 text-[11pt] text-teal-100">Or visit {shortUrl}</p>
-              <p className="mt-3 text-[9pt] text-slate-300">ParkUp · driveway parking for Auckland events</p>
+              <p className="mt-3 text-[9pt] text-slate-300">PullUp · driveway parking for Auckland events</p>
             </div>
           </div>
         </div>

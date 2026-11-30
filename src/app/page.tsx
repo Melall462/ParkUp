@@ -47,7 +47,7 @@ export default async function Home() {
           <div className="relative hidden md:block">
             <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-teal-200/50 to-coral-200/40 blur-2xl" aria-hidden />
             <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] shadow-2xl shadow-teal-900/20 ring-1 ring-black/5">
-              <DrivewayArt seed="parkup-hero-2" className="h-full w-full" />
+              <DrivewayArt seed="pullup-hero-2" className="h-full w-full" />
             </div>
             <div className="absolute -bottom-5 -left-6 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-black/5">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-brand">

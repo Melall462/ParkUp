@@ -1,4 +1,4 @@
-// ParkUp brand mark: a house with a "P" (parking at someone's home).
+// PullUp brand mark: a house with a "P" (parking at someone's home).
 // Standalone files live in /public/brand (icon, full logo, single-colour icon).
 
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
@@ -26,7 +26,7 @@ export function Logo({ size = 32 }: { size?: number }) {
     <span className="flex items-center gap-2">
       <LogoMark size={size} />
       <span className="hidden text-xl font-bold tracking-tight text-slate-900 sm:inline">
-        Park<span className="text-brand">Up</span>
+        Pull<span className="text-brand">Up</span>
       </span>
     </span>
   );

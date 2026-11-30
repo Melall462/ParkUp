@@ -120,7 +120,7 @@ const MIN_ZOOM: Record<string, number> = { building: 16 };
 type Layer = StyleSpecification["layers"][number];
 const VENUE_LAYERS: Layer[] = [
   {
-    id: "parkup_venue_fill",
+    id: "pullup_venue_fill",
     type: "fill",
     source: "openmaptiles",
     "source-layer": "landuse",
@@ -128,7 +128,7 @@ const VENUE_LAYERS: Layer[] = [
     paint: { "fill-color": C.venueFill, "fill-opacity": 0.9 },
   },
   {
-    id: "parkup_venue_outline",
+    id: "pullup_venue_outline",
     type: "line",
     source: "openmaptiles",
     "source-layer": "landuse",

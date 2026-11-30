@@ -1,4 +1,4 @@
--- ParkUp development seed: two test accounts, three driveways, one finished stay with reviews.
+-- PullUp development seed: two test accounts, three driveways, one finished stay with reviews.
 -- Test logins (development only, never use in production):
 --   host@parkup.test    / Test-nWimzoiC
 --   renter@parkup.test  / Test-nWimzoiC

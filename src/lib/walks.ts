@@ -5,7 +5,7 @@ import { metresBetween } from "./format";
 // and paths; crossing the harbour comes back as a ferry leg rather than a short "walk".
 // Results are stored in listing_venue_walks so the service is only called when a listing changes.
 const OSRM = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
-const USER_AGENT = "ParkUp/0.1 (driveway rental app)";
+const USER_AGENT = "PullUp/0.1 (driveway rental app)";
 
 /** Venues within this straight-line distance of a driveway get a routed walk. */
 export const WALK_VENUE_RADIUS_M = 6000;

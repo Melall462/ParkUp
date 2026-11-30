@@ -21,7 +21,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-[1000] print:hidden border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-label="ParkUp home" className="mr-3 shrink-0">
+        <Link href="/" aria-label="PullUp home" className="mr-3 shrink-0">
           <Logo />
         </Link>
         <nav className="-mr-2 flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap text-sm font-semibold text-slate-600 [scrollbar-width:none] sm:mr-0 sm:gap-1">

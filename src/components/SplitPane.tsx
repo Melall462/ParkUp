@@ -5,7 +5,7 @@ import { Children, useCallback, useEffect, useRef, useState } from "react";
 const MIN = 28;
 const MAX = 72;
 const DEFAULT = 55;
-const STORAGE_KEY = "parkup-list-width";
+const STORAGE_KEY = "pullup-list-width";
 
 /**
  * Results list on the left, map on the right, with a draggable divider between them (desktop only).

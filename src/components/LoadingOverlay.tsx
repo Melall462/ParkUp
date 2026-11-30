@@ -9,7 +9,7 @@ export function LoadingOverlay({ show, label = "Finding driveways…" }: { show:
     <div
       role="status"
       aria-live="polite"
-      className="absolute inset-0 z-[1100] grid cursor-progress place-items-center bg-white/60 backdrop-blur-[2px] [animation:parkup-fade-in_200ms_ease-out_100ms_both]"
+      className="absolute inset-0 z-[1100] grid cursor-progress place-items-center bg-white/60 backdrop-blur-[2px] [animation:pullup-fade-in_200ms_ease-out_100ms_both]"
     >
       {label ? (
         <div className="flex items-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-xl ring-1 ring-slate-200">

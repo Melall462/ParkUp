@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": "ParkUp/0.1 (driveway rental app)" },
+      headers: { "User-Agent": "PullUp/0.1 (driveway rental app)" },
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return NextResponse.json({ hits: [], error: "Address lookup is busy, try again." }, { status: 502 });

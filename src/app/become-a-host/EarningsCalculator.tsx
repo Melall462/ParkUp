@@ -5,7 +5,7 @@ import { money } from "@/lib/format";
 
 export type CalculatorVenue = { id: string; name: string; upcoming: number };
 
-/** Rough host earnings: spots × price × event nights. Before any ParkUp fees. */
+/** Rough host earnings: spots × price × event nights. Before any PullUp fees. */
 export function EarningsCalculator({ venues, defaultVenueId }: { venues: CalculatorVenue[]; defaultVenueId?: string }) {
   const [venueId, setVenueId] = useState(defaultVenueId ?? venues[0]?.id ?? "");
   const [spots, setSpots] = useState(2);
@@ -31,7 +31,7 @@ export function EarningsCalculator({ venues, defaultVenueId }: { venues: Calcula
           {venue && (
             <p className="mt-1.5 text-xs text-slate-500">
               {venue.upcoming > 0
-                ? `${venue.upcoming} upcoming event${venue.upcoming === 1 ? "" : "s"} listed on ParkUp right now.`
+                ? `${venue.upcoming} upcoming event${venue.upcoming === 1 ? "" : "s"} listed on PullUp right now.`
                 : "No events listed here yet. We add them as they're announced."}
             </p>
           )}
@@ -60,7 +60,7 @@ export function EarningsCalculator({ venues, defaultVenueId }: { venues: Calcula
         <p className="text-4xl font-extrabold tracking-tight">{money(yearly)}</p>
         <p className="mt-1 text-sm text-teal-100">{money(perEvent)} per event night · {spots} × {money(price)}</p>
       </div>
-      <p className="mt-3 text-xs text-slate-500">An estimate before any ParkUp fees. You set your own price and choose which nights to host.</p>
+      <p className="mt-3 text-xs text-slate-500">An estimate before any PullUp fees. You set your own price and choose which nights to host.</p>
     </div>
   );
 }

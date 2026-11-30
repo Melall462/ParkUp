@@ -1,4 +1,4 @@
--- ParkUp SAMPLE DATA: makes the site look lived-in for demos and testing.
+-- PullUp SAMPLE DATA: makes the site look lived-in for demos and testing.
 -- Remove it before launch with supabase/remove_sample_data.sql.
 --
 -- Everything here is tagged so it can be found and deleted:

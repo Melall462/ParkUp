@@ -16,7 +16,7 @@ const env = Object.fromEntries(
 const SUPABASE = env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const OSRM = "https://routing.openstreetmap.de/routed-foot/route/v1/foot";
-const UA = "ParkUp/0.1 (driveway rental app)";
+const UA = "PullUp/0.1 (driveway rental app)";
 const RADIUS_M = 6000;
 const M_PER_MIN = 80;
 

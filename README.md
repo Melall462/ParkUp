@@ -1,6 +1,7 @@
-# ParkUp
+# PullUp
 
-Homeowners list spare driveway space; drivers book a spot for the night.
+Locals rent out spare driveway space near Auckland venues; drivers book a spot for the concert, game or night.
+(Formerly "ParkUp". Renamed because parkup.nz already exists. Test accounts still use `@parkup.test` emails.)
 
 **Stack:** Next.js 15 (App Router) · Tailwind v4 · Supabase (Postgres + PostGIS, Auth, Storage, RLS) · Leaflet + OpenStreetMap
 
