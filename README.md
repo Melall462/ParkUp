@@ -26,6 +26,11 @@ Homeowners list spare driveway space; drivers book a spot for the night.
 4. `cp .env.example .env.local`, then fill in the project URL and anon/publishable key.
 5. `npm install`, then `npm run dev`. Open http://localhost:3000.
 
+## Sample data (remove before launch)
+`supabase/sample_data.sql` adds demo content so the site looks lived-in: 14 hosts, 8 renters, 30 driveways near the main Auckland venues, 60 past stays with reviews, and 10 sample events. The sample users have random passwords, so nobody can sign in as them.
+
+To remove it, run `supabase/remove_sample_data.sql` in the Supabase SQL editor. It also deletes the two `seed.sql` test accounts; comment that line out to keep them. Real accounts, venues and real events are left alone.
+
 ## Adding events
 Add events in the Supabase dashboard: **Table editor → events**. Each event needs a `venue_id` (pick from `venues`), a `name`, and `starts_at`/`ends_at`, with times in Auckland time, e.g. `2027-03-13 19:30+13`. To add a venue, add a row to `venues` with its coordinates. Set `is_active` to false to hide an event.
 
