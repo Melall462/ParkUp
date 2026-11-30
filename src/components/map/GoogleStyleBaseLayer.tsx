@@ -34,6 +34,8 @@ const C = {
   trunk: "#fdeeb4",
   trunkCasing: "#ecc96c",
   rail: "#cfcfcf",
+  venueFill: "#e7dcfb",
+  venueOutline: "#8b5cf6",
   label: "#5f6368",
   placeLabel: "#3c4043",
 };
@@ -113,6 +115,28 @@ const HIDE = new Set([
 // Buildings only appear once you're zoomed in to street level, as on Google Maps.
 const MIN_ZOOM: Record<string, number> = { building: 16 };
 
+// Stadiums and arenas get their own colour so event venues stand out from parks and housing.
+// Drawn just above the sports pitches, so the pitch inside a stadium is tinted too.
+type Layer = StyleSpecification["layers"][number];
+const VENUE_LAYERS: Layer[] = [
+  {
+    id: "parkup_venue_fill",
+    type: "fill",
+    source: "openmaptiles",
+    "source-layer": "landuse",
+    filter: ["==", ["get", "class"], "stadium"],
+    paint: { "fill-color": C.venueFill, "fill-opacity": 0.9 },
+  },
+  {
+    id: "parkup_venue_outline",
+    type: "line",
+    source: "openmaptiles",
+    "source-layer": "landuse",
+    filter: ["==", ["get", "class"], "stadium"],
+    paint: { "line-color": C.venueOutline, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 17, 2.5], "line-opacity": 0.8 },
+  },
+];
+
 let cachedStyle: Promise<StyleSpecification> | null = null;
 
 function googleStyle(): Promise<StyleSpecification> {
@@ -128,6 +152,8 @@ function googleStyle(): Promise<StyleSpecification> {
           if (MIN_ZOOM[l.id] !== undefined) next.minzoom = MIN_ZOOM[l.id];
           return next as typeof l;
         });
+      const at = style.layers.findIndex((l) => l.id === "landuse_pitch");
+      style.layers.splice(at >= 0 ? at + 1 : style.layers.length, 0, ...VENUE_LAYERS);
       return style;
     })
     .catch((err) => {

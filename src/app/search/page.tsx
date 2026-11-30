@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
+import { getMapVenues } from "@/lib/events";
 import type { SearchResult, TrustScore, VehicleSize } from "@/lib/types";
 import { SearchView } from "./SearchView";
 
@@ -30,7 +31,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     p_vehicle: size,
   });
   const results = (data ?? []) as SearchResult[];
-  const trust = await getTrustScores(supabase, results.map((r) => r.host_id));
+  const [trust, venues] = await Promise.all([
+    getTrustScores(supabase, results.map((r) => r.host_id)),
+    getMapVenues(supabase),
+  ]);
 
   return (
     <SearchView
@@ -39,6 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       center={{ lat, lng }}
       filters={{ q: sp.q ?? "", start: start ?? "", end: end ?? "", max: max ? String(max) : "", size: size ?? "" }}
       error={error ? "Search is unavailable right now." : null}
+      venues={venues}
     />
   );
 }

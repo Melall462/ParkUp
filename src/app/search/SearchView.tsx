@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AddressSearch } from "@/components/AddressSearch";
-import { MapView } from "@/components/map/Map";
+import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
 import { distance, money, todayISO } from "@/lib/format";
 import { VEHICLE_SIZES, type SearchResult, type TrustScore } from "@/lib/types";
@@ -34,7 +34,9 @@ export function SearchView({
   center,
   filters,
   error,
+  venues,
 }: {
+  venues: MapVenue[];
   results: SearchResult[];
   trust: Record<string, TrustScore>;
   center: { lat: number; lng: number };
@@ -140,6 +142,7 @@ export function SearchView({
               active: active === r.id,
             }))}
             onMarkerClick={(id) => router.push(`/listings/${id}${dateQuery}`)}
+            venues={venues}
             onMoveEnd={(c) => {
               if (Math.abs(c.lat - center.lat) > 0.002 || Math.abs(c.lng - center.lng) > 0.002) setMoved(c);
             }}

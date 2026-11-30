@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getTrustScores } from "@/lib/trust";
+import { getMapVenues } from "@/lib/events";
 import { EVENT_SELECT } from "@/components/EventCard";
 import { eventBadge, eventDate, eventTime } from "@/lib/format";
 import type { EventSearchResult, EventWithVenue, TrustScore, VehicleSize } from "@/lib/types";
@@ -29,7 +30,10 @@ export default async function EventPage({
 
   const { data, error } = await supabase.rpc("listings_near_event", { p_event: id, p_radius_m: radius, p_vehicle: size });
   const results = (data ?? []) as EventSearchResult[];
-  const trust = await getTrustScores(supabase, results.map((r) => r.host_id));
+  const [trust, venues] = await Promise.all([
+    getTrustScores(supabase, results.map((r) => r.host_id)),
+    getMapVenues(supabase),
+  ]);
   const over = new Date(event.starts_at) <= new Date();
   const badge = eventBadge(event.starts_at);
 
@@ -61,6 +65,7 @@ export default async function EventPage({
         radius={radius}
         size={size ?? ""}
         error={error ? "Parking search is unavailable right now." : null}
+        venues={venues}
       />
     </div>
   );

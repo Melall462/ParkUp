@@ -2,10 +2,68 @@
 
 import L from "leaflet";
 import { useEffect } from "react";
-import { MapContainer, Marker, Circle, ZoomControl, useMap, useMapEvents } from "react-leaflet";
+import Link from "next/link";
+import { useState } from "react";
+import { MapContainer, Marker, Circle, Popup, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import { GoogleStyleBaseLayer } from "./GoogleStyleBaseLayer";
 
 export type MapMarker = { id: string; lat: number; lng: number; label: string; active?: boolean };
+
+/** A stadium or events centre, with its next few events. */
+export type MapVenue = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  events: { id: string; name: string; date: string }[];
+};
+
+const STADIUM_SVG =
+  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6c0 2.2 4 4 9 4s9-1.8 9-4V9"/><path d="M7 12.5v4M12 13v5M17 12.5v4"/></svg>';
+
+function venuePinIcon(name: string, showName: boolean) {
+  const label = showName ? `<span class="gm-venue-pin-label">${name.replace(/[<>&"]/g, "")}</span>` : "";
+  return L.divIcon({
+    className: "",
+    html: `<div class="gm-venue-pin"><span class="gm-venue-pin-dot">${STADIUM_SVG}</span>${label}</div>`,
+    iconSize: [0, 0],
+  });
+}
+
+// Venue pins: icon only when zoomed out, icon plus name from street level.
+function VenueMarkers({ venues, exclude }: { venues: MapVenue[]; exclude?: { lat: number; lng: number } | null }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const showName = zoom >= 13;
+  return (
+    <>
+      {venues
+        .filter((v) => !exclude || Math.abs(v.lat - exclude.lat) > 1e-4 || Math.abs(v.lng - exclude.lng) > 1e-4)
+        .map((v) => (
+          <Marker key={`${v.id}-${showName}`} position={[v.lat, v.lng]} icon={venuePinIcon(v.name, showName)} zIndexOffset={500}>
+            <Popup className="gm-venue-popup" closeButton={false} offset={[0, -6]}>
+              <p className="text-sm font-bold text-slate-900">{v.name}</p>
+              {v.events.length === 0 ? (
+                <p className="mt-1 text-xs text-slate-500">No upcoming events yet.</p>
+              ) : (
+                <ul className="mt-2 space-y-1.5">
+                  {v.events.map((e) => (
+                    <li key={e.id}>
+                      <Link href={`/events/${e.id}`} className="block rounded-lg bg-violet-50 px-2.5 py-1.5 hover:bg-violet-100">
+                        <span className="block text-xs font-semibold text-violet-900">{e.name}</span>
+                        <span className="block text-[11px] text-violet-700">{e.date} · find parking →</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Popup>
+          </Marker>
+        ))}
+    </>
+  );
+}
 
 function priceIcon(label: string, active: boolean) {
   return L.divIcon({
@@ -71,6 +129,7 @@ export default function LeafletMap({
   onPinMove,
   approxCircle,
   venue,
+  venues,
   className = "h-full w-full",
 }: {
   center: { lat: number; lng: number };
@@ -83,6 +142,8 @@ export default function LeafletMap({
   approxCircle?: { lat: number; lng: number } | null;
   /** Event venue: a labelled marker plus a dashed ring showing the search radius. */
   venue?: { lat: number; lng: number; name: string; radius?: number } | null;
+  /** Stadiums and events centres to show as violet pins. */
+  venues?: MapVenue[];
   className?: string;
 }) {
   return (
@@ -107,6 +168,7 @@ export default function LeafletMap({
         <Circle center={[venue.lat, venue.lng]} radius={venue.radius} interactive={false}
           pathOptions={{ color: "#0F766E", weight: 1.5, dashArray: "6 6", fillColor: "#0F766E", fillOpacity: 0.04 }} />
       )}
+      {venues && venues.length > 0 && <VenueMarkers venues={venues} exclude={venue} />}
       {venue && <Marker position={[venue.lat, venue.lng]} icon={venueIcon(venue.name)} zIndexOffset={2000} interactive={false} />}
       {onPinMove && <ClickToPlace onPick={onPinMove} />}
       {pin && (

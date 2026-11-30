@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { MapView } from "@/components/map/Map";
+import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
 import { distance, money, walkMinutes } from "@/lib/format";
 import { VEHICLE_SIZES, type EventSearchResult, type TrustScore } from "@/lib/types";
@@ -21,7 +21,9 @@ export function EventView({
   radius,
   size,
   error,
+  venues,
 }: {
+  venues: MapVenue[];
   eventId: string;
   venue: { lat: number; lng: number; name: string };
   results: EventSearchResult[];
@@ -112,6 +114,7 @@ export function EventView({
             active: active === r.id,
           }))}
           onMarkerClick={(id) => router.push(href(id))}
+          venues={venues}
         />
       </div>
     </div>
