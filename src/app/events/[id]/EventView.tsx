@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { LoadingOverlay, PillSelect } from "@/components/LoadingOverlay";
 import { ListingPreview } from "@/components/ListingPreview";
 import { MapView, type MapVenue } from "@/components/map/Map";
 import { ListingCard } from "@/components/ListingCard";
@@ -36,6 +37,8 @@ export function EventView({
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [view, setView] = useOptimistic({ radius, size });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const selected = results.find((r) => r.id === selectedId) ?? null;
@@ -56,7 +59,14 @@ export function EventView({
       if (v === null || v === "") next.delete(k);
       else next.set(k, String(v));
     }
-    router.replace(`/events/${eventId}?${next.toString()}`, { scroll: false });
+    // Show the new choice straight away; the overlay covers the wait for fresh results.
+    startTransition(() => {
+      setView({
+        radius: patch.r !== undefined ? Number(patch.r) : view.radius,
+        size: patch.size !== undefined ? String(patch.size ?? "") : view.size,
+      });
+      router.replace(`/events/${eventId}?${next.toString()}`, { scroll: false });
+    });
   }
 
   const href = (id: string) => `/listings/${id}?event=${eventId}`;
@@ -80,10 +90,11 @@ export function EventView({
         <div className="mb-6 flex flex-wrap items-end gap-4">
           <div>
             <span className="label">Distance from venue</span>
-            <div className="flex rounded-full bg-slate-100 p-1 text-sm">
+            <div className="flex rounded-full bg-slate-100 p-1 text-sm ring-1 ring-inset ring-slate-200/70" role="radiogroup" aria-label="Distance from venue">
               {RADII.map((r) => (
-                <button key={r} type="button" onClick={() => update({ r })}
-                  className={`rounded-full px-3.5 py-1.5 font-semibold transition ${r === radius ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
+                <button key={r} type="button" role="radio" aria-checked={r === view.radius}
+                  onClick={() => r !== view.radius && update({ r })}
+                  className={`rounded-full px-3.5 py-1.5 font-semibold transition ${r === view.radius ? "bg-white text-brand shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:bg-white/70 hover:text-slate-900 active:scale-95"}`}>
                   {r / 1000} km
                 </button>
               ))}
@@ -91,13 +102,15 @@ export function EventView({
           </div>
           <div>
             <label className="label" htmlFor="size">Vehicle</label>
-            <select id="size" className="input rounded-full py-2" value={size} onChange={(e) => update({ size: e.target.value })}>
+            <PillSelect id="size" value={view.size} onChange={(v) => update({ size: v })}>
               <option value="">Any size</option>
               {VEHICLE_SIZES.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
-            </select>
+            </PillSelect>
           </div>
         </div>
 
+        <div className="relative">
+        <LoadingOverlay show={pending} label={null} />
         <h2 className="mb-5 text-lg font-bold text-slate-900">
           {error ?? `${results.length} driveway${results.length === 1 ? "" : "s"} free within ${radius / 1000} km`}
         </h2>
@@ -127,6 +140,7 @@ export function EventView({
             if you live nearby.
           </div>
         )}
+        </div>
         </>
         )}
       </div>
@@ -134,8 +148,8 @@ export function EventView({
       <div className="relative order-1 h-72 md:order-2 md:h-auto">
         <MapView
           center={{ lat: venue.lat, lng: venue.lng }}
-          zoom={ZOOM[radius] ?? 14}
-          venue={{ ...venue, radius }}
+          zoom={ZOOM[view.radius] ?? 14}
+          venue={{ ...venue, radius: view.radius }}
           markers={results.map((r) => ({
             id: r.id,
             lat: r.approx_lat,
@@ -147,6 +161,7 @@ export function EventView({
           focus={focus}
           venues={venues}
         />
+        <LoadingOverlay show={pending} />
       </div>
     </div>
   );

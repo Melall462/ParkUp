@@ -21,6 +21,29 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Tailwind v4 leaves buttons with the default arrow cursor; make anything clickable look clickable. */
+@layer base {
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary,
+  label[for],
+  input[type="date"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"] {
+    cursor: pointer;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+@keyframes parkup-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
@@ -34,7 +57,7 @@ body {
   @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50;
 }
 @utility input {
-  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-4 focus:ring-brand/10;
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 hover:bg-slate-50/60 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/10;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-semibold text-slate-700;

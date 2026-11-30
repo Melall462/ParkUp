@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { LoadingOverlay } from "@/components/LoadingOverlay";
 import { ListingPreview } from "@/components/ListingPreview";
 import { AddressSearch } from "@/components/AddressSearch";
 import { MapView, type MapVenue } from "@/components/map/Map";
@@ -47,6 +48,9 @@ export function SearchView({
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  // Filter values shown in the bar: updated instantly, then replaced by the server's once results arrive.
+  const [view, setView] = useOptimistic(filters);
   const [moved, setMoved] = useState<{ lat: number; lng: number; radius: number } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -70,7 +74,14 @@ export function SearchView({
       if (v === null || v === "") next.delete(k);
       else next.set(k, String(v));
     }
-    router.replace(`/search?${next.toString()}`, { scroll: false });
+    startTransition(() => {
+      const shown = { ...view };
+      for (const k of ["q", "start", "end", "max", "size"] as const) {
+        if (k in patch) shown[k] = patch[k] === null ? "" : String(patch[k]);
+      }
+      setView(shown);
+      router.replace(`/search?${next.toString()}`, { scroll: false });
+    });
   }
 
   const dateQuery = filters.start && filters.end ? `?start=${filters.start}&end=${filters.end}` : "";
@@ -89,11 +100,11 @@ export function SearchView({
           </Segment>
           <div className="grid grid-cols-2 divide-x divide-slate-200 sm:grid-cols-4 lg:flex lg:divide-x">
             <Segment label="Check-in" htmlFor="start">
-              <input id="start" type="date" className={BARE} min={todayISO()} value={filters.start}
+              <input id="start" type="date" className={BARE} min={todayISO()} value={view.start}
                 onChange={(e) => update({ start: e.target.value })} />
             </Segment>
             <Segment label="Check-out" htmlFor="end">
-              <input id="end" type="date" className={BARE} min={filters.start || todayISO(1)} value={filters.end}
+              <input id="end" type="date" className={BARE} min={view.start || todayISO(1)} value={view.end}
                 onChange={(e) => update({ end: e.target.value })} />
             </Segment>
             <Segment label="Max price" htmlFor="max" className="max-sm:border-t max-sm:border-slate-200 lg:w-32">
@@ -101,7 +112,7 @@ export function SearchView({
                 onBlur={(e) => update({ max: e.target.value })} />
             </Segment>
             <Segment label="Vehicle" htmlFor="size" className="max-sm:border-t max-sm:border-slate-200 lg:w-44">
-              <select id="size" className={`${BARE} cursor-pointer`} value={filters.size} onChange={(e) => update({ size: e.target.value })}>
+              <select id="size" className={`${BARE} cursor-pointer`} value={view.size} onChange={(e) => update({ size: e.target.value })}>
                 <option value="">Any size</option>
                 {VEHICLE_SIZES.map((v) => <option key={v.value} value={v.value}>{v.label}: {v.hint}</option>)}
               </select>
@@ -110,7 +121,7 @@ export function SearchView({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
+      <div className="relative grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,11fr)_minmax(0,9fr)]">
         <div ref={panelRef} className="order-2 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 md:order-1">
           {selected ? (
             <ListingPreview
@@ -182,7 +193,7 @@ export function SearchView({
               if (Math.abs(c.lat - center.lat) > 0.002 || Math.abs(c.lng - center.lng) > 0.002) setMoved(c);
             }}
           />
-          {moved && (
+          {moved && !pending && (
             <button
               className="btn-primary absolute left-1/2 top-3 z-[1000] -translate-x-1/2 shadow-lg"
               onClick={() => {
@@ -194,6 +205,7 @@ export function SearchView({
             </button>
           )}
         </div>
+        <LoadingOverlay show={pending} />
       </div>
     </div>
   );
